@@ -16,6 +16,7 @@ I wanted one probabilistic engine that connects Winter `STAT 200` (distributions
 | `core/montecarlo.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
 | `core/calibration.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
 | `prem/dixon_coles.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
+| `prem/ratings.py` | `PARTIAL` | Built walk-forward Poisson ratings (`half_life_days=180` -> `0.5839` Brier vs `0.5974` frozen and `0.5751` Pinnacle); pending 1-Concept Trace on `shrink_k`. | [ratings.py](src/tailbench/prem/ratings.py) |
 | `quant/tail_risk.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
 
 ---
