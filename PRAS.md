@@ -15,8 +15,8 @@ I wanted one probabilistic engine that connects Winter `STAT 200` (distributions
 | `core/distributions.py` | `UNVERIFIED` | Planned for Winter Term Wk 2 (`STAT 200`). | *(not built yet)* |
 | `core/montecarlo.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
 | `core/calibration.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
-| `prem/dixon_coles.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
-| `prem/ratings.py` | `PARTIAL` | Built walk-forward Poisson ratings (`half_life_days=180` -> `0.5839` Brier vs `0.5974` frozen and `0.5751` Pinnacle); pending 1-Concept Trace on `shrink_k`. | [ratings.py](src/tailbench/prem/ratings.py) |
+| `prem/dixon_coles.py` | `PARTIAL` | Built joint log-rating optimizer + Dixon-Coles `tau` adjustment (`180d` -> `0.5818` Brier vs `0.5839` independent & `0.5751` Pinnacle); pending Break-It / 1-Concept Trace on `tau` & `rho`. | [dixon_coles.py](src/tailbench/prem/dixon_coles.py) |
+| `prem/ratings.py` | `UNDERSTOOD` | Verified walk-forward Poisson ratings (`half_life_days=180` -> `0.5839` Brier vs `0.5974` frozen & `0.5751` Pinnacle), historical promoted-team priors, and `shrink_k=2.5` small-sample anchor. | [ratings.py](src/tailbench/prem/ratings.py) |
 | `quant/tail_risk.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
 
 ---
