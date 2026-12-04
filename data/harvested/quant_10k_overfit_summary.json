@@ -1,0 +1,6 @@
+{
+  "n_rules_tested": 10000,
+  "best_in_sample_sharpe": 1.4542104005813599,
+  "same_rule_out_of_sample_sharpe": -0.5544010996818542,
+  "median_in_sample_sharpe": -0.0025095322635024786
+}
