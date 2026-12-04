@@ -20,5 +20,5 @@ def test_kupiec_accepts_calibrated_breaks():
 def test_backtest_runs_on_harvested_returns():
     rets = pd.read_parquet("data/harvested/quant_daily_returns.parquet")
     res = backtest_var_models(rets, start_date="2020-01-01", end_date="2020-12-31", alpha=0.01)
-    assert len(res) == 2
+    assert len(res) == 4
     assert res[0].n_days > 240

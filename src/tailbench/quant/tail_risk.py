@@ -42,8 +42,9 @@ def backtest_var_models(
     alpha: float = 0.05,
     window: int = 252,
     df_t: float = 4.0,
+    ewma_decay: float = 0.94,
 ) -> list[KupiecResult]:
-    """Run leak-free rolling-window VaR backtest for Normal vs. Student-t portfolios."""
+    """Run leak-free rolling & EWMA VaR backtest for Normal vs. Student-t portfolios."""
     port = rets.mean(axis=1).sort_index()
     dates = port.index
     vals = port.to_numpy(dtype=float)
@@ -52,32 +53,37 @@ def backtest_var_models(
     t_scale = math.sqrt(df_t / (df_t - 2.0))
     z_t = float(student_t.ppf(alpha, df=df_t) / t_scale)
 
-    breaks_norm = 0
-    breaks_t = 0
+    counts = {"Normal": 0, f"Student-t(df={int(df_t)})": 0, "EWMA Normal": 0, f"EWMA Student-t(df={int(df_t)})": 0}
     n_days = 0
 
+    ewma_var = float(np.var(vals[:window], ddof=1))
     start_ts = pd.Timestamp(start_date)
     end_ts = pd.Timestamp(end_date) if end_date else dates[-1]
 
     for i in range(window, len(vals)):
-        dt = dates[i]
-        if dt < start_ts or dt > end_ts:
-            continue
         hist = vals[i - window : i]
         mu = float(np.mean(hist))
         sigma = float(np.std(hist, ddof=1))
-        var_norm = mu + z_norm * sigma
-        var_t = mu + z_t * sigma
+        ewma_var = ewma_decay * ewma_var + (1.0 - ewma_decay) * ((vals[i - 1] - mu) ** 2)
+        sigma_ewma = math.sqrt(max(ewma_var, 1e-12))
+
+        dt = dates[i]
+        if dt < start_ts or dt > end_ts:
+            continue
 
         r_today = vals[i]
-        if r_today < var_norm:
-            breaks_norm += 1
-        if r_today < var_t:
-            breaks_t += 1
+        if r_today < mu + z_norm * sigma:
+            counts["Normal"] += 1
+        if r_today < mu + z_t * sigma:
+            counts[f"Student-t(df={int(df_t)})"] += 1
+        if r_today < mu + z_norm * sigma_ewma:
+            counts["EWMA Normal"] += 1
+        if r_today < mu + z_t * sigma_ewma:
+            counts[f"EWMA Student-t(df={int(df_t)})"] += 1
         n_days += 1
 
     results: list[KupiecResult] = []
-    for name, breaks in [("Normal", breaks_norm), (f"Student-t(df={int(df_t)})", breaks_t)]:
+    for name, breaks in counts.items():
         _, p_val, rejected = kupiec_pof_test(breaks, n_days, alpha=alpha)
         results.append(
             KupiecResult(

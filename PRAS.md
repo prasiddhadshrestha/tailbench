@@ -18,7 +18,7 @@ I wanted one probabilistic engine that connects Winter `STAT 200` (distributions
 | `prem/dixon_coles.py` | `PARTIAL` | Built joint log-rating optimizer + Dixon-Coles `tau` adjustment (`180d` -> `0.5818` Brier vs `0.5839` independent & `0.5751` Pinnacle); pending Break-It / 1-Concept Trace on `tau` & `rho`. | [dixon_coles.py](src/tailbench/prem/dixon_coles.py) |
 | `prem/market.py` | `PARTIAL` | Walk-forward quarter-Kelly paper betting on `2425`: proved `10%` edge trap (`-3.11%` PSC / `-6.82%` B365 vs `-1.50%` / `-0.60%` at `5%` edge). Pending trace. | [market.py](src/tailbench/prem/market.py) |
 | `prem/ratings.py` | `UNDERSTOOD` | Verified walk-forward Poisson ratings (`half_life_days=180` -> `0.5839` Brier vs `0.5974` frozen & `0.5751` Pinnacle), historical promoted-team priors, and `shrink_k=2.5` small-sample anchor. | [ratings.py](src/tailbench/prem/ratings.py) |
-| `quant/tail_risk.py` | `PARTIAL` | Built rolling `Normal` vs. `Student-t(df=4)` `99% VaR` Kupiec backtest on `2020`/`2022` crashes (both rejected due to flat 252d window lag; `3/3` pytest). Pending EWMA + trace. | [tail_risk.py](src/tailbench/quant/tail_risk.py) |
+| `quant/tail_risk.py` | `PARTIAL` | Built 4-way `99% VaR` Kupiec backtest (`Normal`, `Student-t`, `EWMA Normal`, `EWMA Student-t`): `EWMA + Student-t` passed `2022` (`3/251`, `p=0.7630` vs `15` Normal) while all 4 failed sudden `2020` COVID shock (`7/7` pytest). Pending trace. | [tail_risk.py](src/tailbench/quant/tail_risk.py) |
 
 ---
 
