@@ -1,0 +1,25 @@
+# PRAS.md: Engineering Ownership Notebook (`tailbench`)
+
+*This is my working engineering notebook for `tailbench`. Nothing is marked `UNDERSTOOD` until I can explain it, trace it, and pass a Break-It Rep.*
+
+## Why I Built This
+I wanted one probabilistic engine that connects Winter `STAT 200` (distributions, sampling, confidence intervals, hypothesis testing, correlation, regression, ANOVA) to two real markets—Premier League football and multi-asset financial tail risk—without letting AI generate black-box code I don't own.
+
+---
+
+## Ownership Status Map (Honest Audit)
+
+| Module | Status | What I Know / Verified | Notebook Link |
+| :--- | :--- | :--- | :--- |
+| **Phase 0 Colab Harvest** | `PARTIAL` | Understand Normal vs. Student-t fat tails (Lesson 1), Poisson goals (Lesson 2), `VaR`/`CVaR` (Lesson 3), Attack/Defense -> lambda, and Brier Score. Pending live Colab run + code trace. | `notebooks/phase0_colab_harvest.ipynb` |
+| `core/distributions.py` | `UNVERIFIED` | Planned for Winter Term Wk 2 (`STAT 200`). | *(not built yet)* |
+| `core/montecarlo.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
+| `core/calibration.py` | `UNVERIFIED` | Planned for Winter Term Wk 5 (`STAT 200`). | *(not built yet)* |
+| `prem/dixon_coles.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
+| `quant/tail_risk.py` | `UNVERIFIED` | Planned for Winter Term Wk 9. | *(not built yet)* |
+
+---
+
+## Live Data Sources Verified (`2026-12-04`)
+- **Premier League:** `https://www.football-data.co.uk/mmz4281/<season>/E0.csv` (`HTTP 200`, `380` matches/season; columns `Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR, B365H/D/A, PSCH/D/A`).
+- **Quant Assets:** `yfinance` daily adjusted close for `SPY, QQQ, TLT, GLD`.

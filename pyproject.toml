@@ -1,0 +1,22 @@
+[project]
+name = "tailbench"
+version = "0.1.0"
+description = "Ownership-first GPU probabilistic modeling & calibration engine across Premier League football and multi-asset financial tail risk."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
