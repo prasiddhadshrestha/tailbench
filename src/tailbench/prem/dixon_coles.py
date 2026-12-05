@@ -131,6 +131,8 @@ def evaluate_dixon_coles_walk_forward(
             team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, half_life_days)
             last_fit = match_date
         for row in day_matches.itertuples():
+            if not hasattr(row, "PSCH") or any(math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)):
+                continue
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
             lam_h = math.exp(mu + home_adv + ha + ad)
@@ -188,6 +190,8 @@ def evaluate_dixon_coles_paired_audit(
         week_id = int((match_date - season_start).days // 7)
 
         for row in day_matches.itertuples():
+            if not hasattr(row, "PSCH") or any(math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)):
+                continue
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
             ph, pd_p, pa, clipped, total = dixon_coles_1x2(
