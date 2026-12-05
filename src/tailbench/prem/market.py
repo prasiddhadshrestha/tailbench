@@ -18,6 +18,8 @@ class BettingSummary:
     total_staked: float
     final_bankroll: float
     roi_pct: float
+    roi_ci_low_pct: float = 0.0
+    roi_ci_high_pct: float = 0.0
 
 
 def run_paper_betting(
@@ -45,6 +47,7 @@ def run_paper_betting(
     bankroll = start_bankroll
     total_staked = 0.0
     n_bets = 0
+    bet_returns: list[float] = []
     last_fit: pd.Timestamp | None = None
     team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
 
@@ -78,14 +81,24 @@ def run_paper_betting(
             n_bets += 1
             if row.FTR == best_side:
                 bankroll += stake * (best_odds - 1.0)
+                bet_returns.append(best_odds - 1.0)
             else:
                 bankroll -= stake
+                bet_returns.append(-1.0)
 
     roi = ((bankroll - start_bankroll) / total_staked * 100.0) if total_staked > 0 else 0.0
+    ci_lo, ci_hi = 0.0, 0.0
+    if bet_returns:
+        from tailbench.core.calibration import bootstrap_ci
+
+        _, lo_f, hi_f = bootstrap_ci(bet_returns, n_boot=2000, seed=42)
+        ci_lo, ci_hi = round(lo_f * 100.0, 2), round(hi_f * 100.0, 2)
     return BettingSummary(
         bookmaker=odds_prefix,
         n_bets=n_bets,
         total_staked=round(total_staked, 2),
         final_bankroll=round(bankroll, 2),
         roi_pct=round(roi, 2),
+        roi_ci_low_pct=ci_lo,
+        roi_ci_high_pct=ci_hi,
     )

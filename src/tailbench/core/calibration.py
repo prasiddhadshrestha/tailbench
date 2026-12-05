@@ -33,6 +33,42 @@ def bootstrap_ci(
     return float(arr.mean()), lo, hi
 
 
+def paired_bootstrap_ci(
+    a: np.ndarray | list[float],
+    b: np.ndarray | list[float],
+    n_boot: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> tuple[float, float, float]:
+    """Bootstrap CI for paired mean difference mean(a - b)."""
+    diff = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    return bootstrap_ci(diff, n_boot=n_boot, alpha=alpha, seed=seed)
+
+
+def block_bootstrap_ci(
+    values: np.ndarray | list[float],
+    blocks: np.ndarray | list[int] | list[str],
+    n_boot: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> tuple[float, float, float]:
+    """Cluster/block bootstrap CI resampling whole blocks (e.g., matchweeks) with replacement."""
+    vals = np.asarray(values, dtype=float)
+    blk = np.asarray(blocks)
+    unique_blocks = np.unique(blk)
+    groups = [vals[blk == b] for b in unique_blocks]
+    rng = np.random.default_rng(seed)
+    boot_means = np.empty(n_boot, dtype=float)
+    n_blk = len(groups)
+    for i in range(n_boot):
+        picked = rng.integers(0, n_blk, size=n_blk)
+        sample = np.concatenate([groups[j] for j in picked])
+        boot_means[i] = sample.mean()
+    lo = float(np.quantile(boot_means, alpha / 2.0))
+    hi = float(np.quantile(boot_means, 1.0 - alpha / 2.0))
+    return float(vals.mean()), lo, hi
+
+
 def calibration_bins(
     probs: np.ndarray | list[float],
     outcomes: np.ndarray | list[float],

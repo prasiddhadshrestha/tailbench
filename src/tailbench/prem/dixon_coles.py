@@ -26,18 +26,33 @@ def dixon_coles_tau(x: np.ndarray, y: np.ndarray, lam_h: np.ndarray, lam_a: np.n
     return tau
 
 
-def dixon_coles_1x2(lam_h: float, lam_a: float, rho: float, max_goals: int = 10) -> tuple[float, float, float]:
+def dixon_coles_1x2(
+    lam_h: float,
+    lam_a: float,
+    rho: float,
+    max_goals: int = 10,
+    return_diagnostics: bool = False,
+) -> tuple[float, float, float] | tuple[float, float, float, bool, float]:
     """Convert expected goals + rho into calibrated (P_home, P_draw, P_away)."""
     k = np.arange(max_goals + 1)
     grid = np.outer(poisson.pmf(k, lam_h), poisson.pmf(k, lam_a))
-    grid[0, 0] *= max(1e-6, 1.0 - lam_h * lam_a * rho)
-    grid[1, 0] *= max(1e-6, 1.0 + lam_a * rho)
-    grid[0, 1] *= max(1e-6, 1.0 + lam_h * rho)
-    grid[1, 1] *= max(1e-6, 1.0 - rho)
+    raw_factors = [
+        1.0 - lam_h * lam_a * rho,
+        1.0 + lam_a * rho,
+        1.0 + lam_h * rho,
+        1.0 - rho,
+    ]
+    clipped = any(f <= 1e-6 for f in raw_factors)
+    grid[0, 0] *= max(1e-6, raw_factors[0])
+    grid[1, 0] *= max(1e-6, raw_factors[1])
+    grid[0, 1] *= max(1e-6, raw_factors[2])
+    grid[1, 1] *= max(1e-6, raw_factors[3])
     prob_h = float(np.tril(grid, k=-1).sum())
     prob_d = float(np.trace(grid))
     prob_a = float(np.triu(grid, k=1).sum())
     total = prob_h + prob_d + prob_a
+    if return_diagnostics:
+        return prob_h / total, prob_d / total, prob_a / total, clipped, total
     return prob_h / total, prob_d / total, prob_a / total
 
 
@@ -136,3 +151,73 @@ def evaluate_dixon_coles_walk_forward(
         model_brier=float(np.mean(model_sq_errors)),
         market_brier=float(np.mean(market_sq_errors)) if market_sq_errors else None,
     )
+
+
+def evaluate_dixon_coles_paired_audit(
+    df: pd.DataFrame,
+    target_season: str = "2425",
+    half_life_days: float = 180.0,
+    refit_days: int = 7,
+) -> dict[str, object]:
+    """Return per-match Brier scores (DC vs proportional & additive de-vigged PSC) + tau diagnostics."""
+    work = df.copy()
+    work["Date_dt"] = pd.to_datetime(work["Date"], dayfirst=True, format="mixed")
+    work = work.sort_values("Date_dt").reset_index(drop=True)
+
+    promo = compute_promoted_prior(work, target_season)
+    promo_att = math.log(max(0.2, 0.5 * (promo[0] + promo[2])))
+    promo_def = math.log(max(0.2, 0.5 * (promo[1] + promo[3])))
+
+    seasons = sorted(work["Season"].unique())
+    idx = seasons.index(target_season)
+    work = work[work["Season"].isin(seasons[max(0, idx - 2) : idx + 1])].reset_index(drop=True)
+    target = work[work["Season"] == target_season].copy()
+
+    dc_errs, psc_prop_errs, psc_add_errs, week_ids = [], [], [], []
+    clip_count = 0
+    grid_totals: list[float] = []
+    last_fit: pd.Timestamp | None = None
+    team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
+    season_start = target["Date_dt"].min()
+
+    for match_date, day_matches in target.groupby("Date_dt", sort=True):
+        if last_fit is None or (match_date - last_fit).days >= refit_days:
+            hist = work[work["Date_dt"] < match_date]
+            team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, half_life_days)
+            last_fit = match_date
+        week_id = int((match_date - season_start).days // 7)
+
+        for row in day_matches.itertuples():
+            ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
+            aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
+            ph, pd_p, pa, clipped, total = dixon_coles_1x2(
+                math.exp(mu + home_adv + ha + ad), math.exp(mu + aa + hd), rho, return_diagnostics=True
+            )
+            if clipped:
+                clip_count += 1
+            grid_totals.append(total)
+
+            y = (1.0, 0.0, 0.0) if row.FTR == "H" else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            dc_errs.append((ph - y[0]) ** 2 + (pd_p - y[1]) ** 2 + (pa - y[2]) ** 2)
+
+            inv = (1.0 / row.PSCH, 1.0 / row.PSCD, 1.0 / row.PSCA)
+            s_inv = sum(inv)
+            # Proportional de-vig
+            mh, md, ma = inv[0] / s_inv, inv[1] / s_inv, inv[2] / s_inv
+            psc_prop_errs.append((mh - y[0]) ** 2 + (md - y[1]) ** 2 + (ma - y[2]) ** 2)
+            # Additive de-vig (equal margin subtraction)
+            vig_each = (s_inv - 1.0) / 3.0
+            ah, ad_p, aa_p = max(1e-4, inv[0] - vig_each), max(1e-4, inv[1] - vig_each), max(1e-4, inv[2] - vig_each)
+            s_add = ah + ad_p + aa_p
+            psc_add_errs.append((ah / s_add - y[0]) ** 2 + (ad_p / s_add - y[1]) ** 2 + (aa_p / s_add - y[2]) ** 2)
+            week_ids.append(week_id)
+
+    return {
+        "dc_errors": np.asarray(dc_errs),
+        "psc_prop_errors": np.asarray(psc_prop_errs),
+        "psc_add_errors": np.asarray(psc_add_errs),
+        "week_ids": np.asarray(week_ids),
+        "tau_clip_count": clip_count,
+        "min_grid_total": float(min(grid_totals)),
+        "max_grid_total": float(max(grid_totals)),
+    }
