@@ -25,3 +25,4 @@ def test_market_roi_has_bootstrap_ci():
     df = pd.read_parquet("data/harvested/prem_10seasons.parquet")
     res = run_paper_betting(df, target_season="2425", odds_prefix="PSC", min_edge=0.05)
     assert res.roi_ci_low_pct < res.roi_ci_high_pct
+    assert res.compounded_ci_low_pct < res.compounded_ci_high_pct
