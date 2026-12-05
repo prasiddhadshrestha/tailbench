@@ -12,6 +12,7 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from tailbench.core.deterioration import plot_rolling_deterioration
 from tailbench.core.regimes import capm_beta, correlation_regime_shift
 from tailbench.prem.dixon_coles import evaluate_dixon_coles_walk_forward
 from tailbench.prem.market import run_paper_betting
@@ -132,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             overfit,
             Path(args.plot_dir),
         )
+        paths.append(plot_rolling_deterioration(prem_df, rets_df, Path(args.plot_dir) / "rolling_deterioration.png"))
         print(f"\nGenerated {len(paths)} charts in {args.plot_dir}")
     return 0
 

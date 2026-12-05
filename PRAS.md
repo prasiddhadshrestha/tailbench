@@ -12,7 +12,8 @@ I wanted one probabilistic engine that connects Winter `STAT 200` (distributions
 | Module | Status | What I Know / Verified | Notebook Link |
 | :--- | :--- | :--- | :--- |
 | **Phase 0 Colab Harvest** | `PARTIAL` | Banked `1M` Prem seasons, `10` seasons real scores + odds, `10` yrs `SPY/QQQ/TLT/GLD`, `500k` Quant paths, `10k` overfit grid. | `notebooks/phase0_colab_harvest.ipynb` |
-| `core/calibration.py` | `PARTIAL` | Built `bootstrap_ci` (`95% CI`) and `calibration_bins` reliability checker. Pending trace. | [calibration.py](src/tailbench/core/calibration.py) |
+| `core/calibration.py` | `PARTIAL` | Built `bootstrap_ci`, `paired_bootstrap_ci`, `block_bootstrap_ci`, and `calibration_bins`. Pending trace. | [calibration.py](src/tailbench/core/calibration.py) |
+| `core/deterioration.py` | `PARTIAL` | Built rolling 40-match Prem Brier + rolling 6-mo Quant `99% VaR` break-rate tracker + `rolling_deterioration.png`. Pending trace. | [deterioration.py](src/tailbench/core/deterioration.py) |
 | `core/regimes.py` | `PARTIAL` | Built `correlation_regime_shift` (`SPY` vs `TLT` calm `-0.3510` -> `2022` `+0.0848`) and `capm_beta`. Pending trace. | [regimes.py](src/tailbench/core/regimes.py) |
 | `prem/dixon_coles.py` | `PARTIAL` | Built joint log-rating optimizer + Dixon-Coles `tau` adjustment (`180d` -> `0.5818` Brier daily / `0.5832` weekly vs `0.5751` Pinnacle); pending Break-It / 1-Concept Trace on `tau` & `rho`. | [dixon_coles.py](src/tailbench/prem/dixon_coles.py) |
 | `prem/market.py` | `PARTIAL` | Walk-forward quarter-Kelly paper betting on `2425`: proved `10%` edge trap (`-3.11%` PSC / `-6.82%` B365 vs `-1.50%` / `-0.60%` at `5%` edge). Pending trace. | [market.py](src/tailbench/prem/market.py) |

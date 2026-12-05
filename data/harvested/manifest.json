@@ -1,0 +1,61 @@
+{
+  "generated_utc": "2026-12-05T02:00:25Z",
+  "sources": {
+    "premier_league": "https://www.football-data.co.uk/mmz4281/{1516..2425}/E0.csv",
+    "quant_assets": "yfinance auto_adjust=True (SPY, QQQ, TLT, GLD, 2015-01-01 to 2026-12-01)",
+    "colab_notebook": "notebooks/phase0_colab_harvest.ipynb (NVIDIA T4)"
+  },
+  "files": {
+    "prem_10seasons.parquet": {
+      "sha256": "10849f8415083c54674ca8fe841c7cbc14f13f68889bd2ee962e03ddced5a860",
+      "bytes": 62209,
+      "rows": 3800,
+      "columns": [
+        "Season",
+        "Date",
+        "HomeTeam",
+        "AwayTeam",
+        "FTHG",
+        "FTAG",
+        "FTR",
+        "B365H",
+        "B365D",
+        "B365A",
+        "PSCH",
+        "PSCD",
+        "PSCA"
+      ]
+    },
+    "prem_1m_season_summary.parquet": {
+      "sha256": "37db8781cf054cf2bcdba203a6469cd5561133c0e028cc68d1aa84baeb531fe9",
+      "bytes": 3796,
+      "rows": 20,
+      "columns": [
+        "team",
+        "mean_pts",
+        "p05_pts",
+        "p95_pts",
+        "title_prob"
+      ]
+    },
+    "quant_10k_overfit_summary.json": {
+      "sha256": "70a3b99842a0c1286e9d340dbb0543c22ca21a7aad20f8061a6597a555015508",
+      "bytes": 186
+    },
+    "quant_500k_tail_summary.json": {
+      "sha256": "e72f0d673476c436b728a8b9e246b5a0dbb1f1bd65d1b04aa3123acbf5aec82c",
+      "bytes": 406
+    },
+    "quant_daily_returns.parquet": {
+      "sha256": "cfe80ff97220e8a88e32d23cde64b9e2d31a126bbabb1d686059ec7a643b3bba",
+      "bytes": 143848,
+      "rows": 2994,
+      "columns": [
+        "GLD",
+        "QQQ",
+        "SPY",
+        "TLT"
+      ]
+    }
+  }
+}

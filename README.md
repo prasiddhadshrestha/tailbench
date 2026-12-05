@@ -1,34 +1,39 @@
-# tailbench
+# tailbench (`v0.2.0`)
 
-**One probabilistic modeling and calibration engine tested on two noisy real-world markets:** Premier League football and multi-asset financial tail risk.
+**Stress-testing statistical models under distribution shift.**
 
-Instead of building black-box predictors that leak future data, `tailbench` measures whether standard statistical models actually stay calibrated when real regimes shift.
+`tailbench` investigates one core question across two completely different noisy environments (Premier League football and multi-asset financial risk):
+
+> *How much should we trust a model trained on yesterday's world when tomorrow's world behaves differently, and when does adaptation help vs. overreact to noise?*
 
 ---
 
 ## Key Empirical Findings
 
-### 1. Premier League Calibration (`2024-25` Season, `380` Matches)
+### 1. Premier League Calibration & Uncertainty (`2024-25` Season, `380` Matches)
 
 ![Premier League Calibration Ladder](docs/assets/prem_brier_ladder.png)
 
-- **Walk-forward updating + promoted-team priors matter:** Freezing `2023-24` ratings gave `0.5974` Brier Score (missing Liverpool's title surge and treating promoted teams as mid-table). Adding historical promoted-team priors (`~0.70x` attack, `~1.22x` defense) and a `180`-day half-life dropped Brier to `0.5839`.
-- **Joint schedule-adjusted Dixon-Coles:** Fitting team Attack/Defense ratings jointly with a low-score draw adjustment (`rho`) improved Brier to **`0.5818`** (`0.5832` with weekly refits), closing ~70% of the gap toward **Pinnacle closing odds (`0.5751`)**.
-- **Paper-betting reality check (`quarter-Kelly`, `5%` min edge):** Even at `0.5818` Brier, score-only betting returned **`-1.50%` ROI** vs. Pinnacle and **`-0.60%` ROI** vs. Bet365. Demanding a larger `10%` edge actually performed *worse* (`-3.11%` PSC / `-6.82%` B365) because large model-vs-market gaps usually reflect team news (injuries/rotations) that past scores cannot see.
+- **Cold-start & time-decay progression:** Freezing `2023-24` ratings gave `0.5974` Brier Score (missing Liverpool's title surge and defaulting promoted teams to `1.0`). Adding historical promoted-team priors (`~0.70x` attack, `~1.22x` defense) and a `180`-day half-life dropped Brier to `0.5839`, while `14`-day decay overreacted to noise (`0.6040`).
+- **Joint Dixon-Coles vs. Pinnacle:** Daily Dixon-Coles reached **`0.5818`** (`0.5832` weekly refit) vs. **Pinnacle closing odds (`0.5751` proportional de-vig / `0.5754` additive de-vig)**, with **`0` `tau` clipping events** across all `380` matches.
+- **Paired & matchweek-block uncertainty:** Paired difference `DC (weekly) - PSC` is `+0.0081` with 95% match CI `[-0.0047, +0.0201]` and 95% matchweek-block CI `[-0.0042, +0.0205]`.
+- **Paper-betting ROI uncertainty (`quarter-Kelly`, `5%` min edge):** `PSC` returned `-1.50%` ROI (`95%` per-bet CI **`[-16.42%, +24.09%]`**) and `B365` returned `-0.60%` (`95%` CI **`[-11.87%, +30.92%]`**). Across a single 380-match season, `0%` sits inside both intervals; large `10%` model-vs-market gaps (`-3.11%` PSC / `-6.82%` B365) usually reflect team news missing from score-only data.
 
-### 2. Quant Tail Risk & Kupiec Backtesting (`SPY`, `QQQ`, `TLT`, `GLD`)
+### 2. Quant Tail Risk, Clustering & Severity (`SPY`, `QQQ`, `TLT`, `GLD`)
 
 ![Quant 2022 Kupiec 99% VaR Backtest](docs/assets/quant_kupiec_2022.png)
 
-- **Neither fat tails alone nor fast volatility alone passed `2022`:** On `99% VaR` (`alpha = 1%`, expected `2.5` breaks across `251` days), `Normal` broke `15` times (`p = 0.0000`), `Student-t (df=4)` broke `9` times (`p = 0.0014`), and `EWMA Normal` broke `7` times (`p = 0.0195`). Combining **`EWMA (0.94) + Student-t (df=4)`** dropped breaks to **`3 / 251` (`p = 0.7630`, PASS)**.
-- **Honest limit (`2020 COVID`):** During the sudden overnight shock in `2020`, all four backward-looking models failed Kupiec (`8` to `11` breaks vs. `2.5` expected). No rolling window can foresee an exogenous shock before the first crash week lands.
+- **2022 Rate Shock (`99% VaR`, `251` days, expected `2.5` breaks):** `Normal` (`15` breaks, `max_ex=1.81%`), `Student-t(df=4)` (`9` breaks, `max_ex=1.57%`), and `EWMA Normal` (`7` breaks, `max_ex=1.04%`) all failed Kupiec. **`EWMA (0.94) + Student-t (df=4)` passed both Kupiec and Christoffersen** (`3 / 251` breaks, `0` back-to-back clusters, `p_cc = 0.9214`, `max_ex = 0.69%`).
+- **2020 COVID (`253` days, expected `2.5` breaks):** All four backward-looking models failed (`8` to `11` breaks), *but* `EWMA + Student-t` cut worst-miss severity by more than half (`max_ex = 1.91%` vs. `4.27%` for `Normal`, `avg_ex = 0.67%` vs. `1.47%`). Across the full `2020-2026` stretch, `EWMA + Student-t` still showed minor clustering (`p_ind = 0.0253`).
 
-### 3. Correlation Regime Flip & Overfitting Collapse
+### 3. Rolling Deterioration, Regime Flip & Overfitting Collapse
+
+![Rolling Deterioration Across Prem and Quant](docs/assets/rolling_deterioration.png)
 
 ![Regime Shift and 10k Overfit Collapse](docs/assets/quant_regime_and_overfit.png)
 
-- **Bond hedge breakdown:** `SPY` vs. `TLT` daily correlation flipped from **`-0.3510`** in calm `2015-2019` to **`+0.0848`** in `2022` (`+0.4358` shift).
-- **10,000-rule overfitting demo:** Testing `10,000` random rules on `2015-2021` `SPY` produced a best in-sample Sharpe of **`1.45`**, which immediately collapsed to **`-0.55`** out-of-sample (`2022-2026`).
+- **Bond hedge breakdown:** `SPY` vs. `TLT` daily correlation flipped from **`-0.3510`** (`2015-2019`) to **`+0.0848`** (`2022`, `+0.4358` shift).
+- **10,000-rule winner's curse:** Searching `10,000` random binary masks on `2015-2021` `SPY` produced a best in-sample Sharpe of **`+1.4542`**, collapsing to **`-0.5544`** out-of-sample (`2022-2026`).
 
 ---
 
