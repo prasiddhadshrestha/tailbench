@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.stats import chi2, norm
+from scipy.stats import binomtest, chi2, norm
 from scipy.stats import t as student_t
 
 
@@ -22,6 +22,7 @@ class KupiecResult:
     break_rate_pct: float
     p_value: float
     rejected: bool
+    binom_p_value: float = 1.0
     ind_p_value: float = 1.0
     cc_p_value: float = 1.0
     clustered_breaks: int = 0
@@ -133,6 +134,7 @@ def backtest_var_models(
         hits = hits_map[name]
         breaks = sum(hits)
         lr_uc, p_val, rejected_uc = kupiec_pof_test(breaks, n_days, alpha=alpha)
+        p_binom = float(binomtest(breaks, n_days, p=alpha).pvalue)
         lr_ind, p_ind, clustered = christoffersen_ind_test(hits)
         p_cc = float(1.0 - chi2.cdf(lr_uc + lr_ind, df=2))
         ex = excess_map[name]
@@ -146,6 +148,7 @@ def backtest_var_models(
                 break_rate_pct=round(100.0 * breaks / n_days, 2),
                 p_value=round(p_val, 4),
                 rejected=rejected_uc or (p_cc < 0.05),
+                binom_p_value=round(p_binom, 4),
                 ind_p_value=round(p_ind, 4),
                 cc_p_value=round(p_cc, 4),
                 clustered_breaks=clustered,

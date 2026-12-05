@@ -16,15 +16,15 @@
 
 - **Cold-start & time-decay progression:** Freezing `2023-24` ratings gave `0.5974` Brier Score (missing Liverpool's title surge and defaulting promoted teams to `1.0`). Adding historical promoted-team priors (`~0.70x` attack, `~1.22x` defense) and a `180`-day half-life dropped Brier to `0.5839`, while `14`-day decay overreacted to noise (`0.6040`).
 - **Joint Dixon-Coles vs. Pinnacle:** Daily Dixon-Coles reached **`0.5818`** (`0.5832` weekly refit) vs. **Pinnacle closing odds (`0.5751` proportional de-vig / `0.5754` additive de-vig)**, with **`0` `tau` clipping events** across all `380` matches.
-- **Paired & matchweek-block uncertainty:** Paired difference `DC (weekly) - PSC` is `+0.0081` with 95% match CI `[-0.0047, +0.0201]` and 95% matchweek-block CI `[-0.0042, +0.0205]`.
-- **Paper-betting ROI uncertainty (`quarter-Kelly`, `5%` min edge):** `PSC` returned `-1.50%` ROI (`95%` per-bet CI **`[-16.42%, +24.09%]`**) and `B365` returned `-0.60%` (`95%` CI **`[-11.87%, +30.92%]`**). Across a single 380-match season, `0%` sits inside both intervals; large `10%` model-vs-market gaps (`-3.11%` PSC / `-6.82%` B365) usually reflect team news missing from score-only data.
+- **Paired & calendar-week uncertainty:** Paired difference `DC (weekly) - PSC` is `+0.0081` with 95% match CI `[-0.0047, +0.0201]` and 95% 7-day calendar-block CI `[-0.0042, +0.0205]` (note: non-rejection does not establish equivalence, only insufficient 1-season precision).
+- **Paper-betting ROI uncertainty (`quarter-Kelly`, `5%` min edge):** `PSC` returned `-1.50%` ROI (`95%` per-bet fixed-unit sensitivity CI **`[-16.42%, +24.09%]`**) and `B365` returned `-0.60%` (`95%` CI **`[-11.87%, +30.92%]`**). Across a single 380-match season, `0%` sits inside both intervals; large `10%` model-vs-market gaps (`-3.11%` PSC / `-6.82%` B365) usually reflect team news missing from score-only data.
 
 ### 2. Quant Tail Risk, Clustering & Severity (`SPY`, `QQQ`, `TLT`, `GLD`)
 
 ![Quant 2022 Kupiec 99% VaR Backtest](docs/assets/quant_kupiec_2022.png)
 
-- **2022 Rate Shock (`99% VaR`, `251` days, expected `2.5` breaks):** `Normal` (`15` breaks, `max_ex=1.81%`), `Student-t(df=4)` (`9` breaks, `max_ex=1.57%`), and `EWMA Normal` (`7` breaks, `max_ex=1.04%`) all failed Kupiec. **`EWMA (0.94) + Student-t (df=4)` passed both Kupiec and Christoffersen** (`3 / 251` breaks, `0` back-to-back clusters, `p_cc = 0.9214`, `max_ex = 0.69%`).
-- **2020 COVID (`253` days, expected `2.5` breaks):** All four backward-looking models failed (`8` to `11` breaks), *but* `EWMA + Student-t` cut worst-miss severity by more than half (`max_ex = 1.91%` vs. `4.27%` for `Normal`, `avg_ex = 0.67%` vs. `1.47%`). Across the full `2020-2026` stretch, `EWMA + Student-t` still showed minor clustering (`p_ind = 0.0253`).
+- **2022 Rate Shock (`99% VaR`, `251` days, expected `2.51` breaks):** `Normal` (`15` breaks, `max_ex=1.81%`), `Student-t(df=4)` (`9` breaks, `max_ex=1.57%`), and `EWMA Normal` (`7` breaks, `max_ex=1.04%`) were all rejected by Kupiec. **`EWMA (0.94) + Student-t (df=4)` was not rejected by Kupiec, exact binomial, or Christoffersen** (`3 / 251` breaks, `0` consecutive-break transitions `n11`, `p_cc = 0.9214`, `max_ex = 0.69%`).
+- **2020 COVID (`253` days, expected `2.53` breaks):** All four backward-looking models were rejected (`8` to `11` breaks due to under-adaptation lag on an abrupt shock), *but* `EWMA + Student-t` cut worst-miss severity by more than half (`max_ex = 1.91%` vs. `4.27%` for `Normal`, `avg_ex = 0.67%` vs. `1.47%`). Across the full `2020-2026` stretch, `EWMA + Student-t` exhibited `n11 = 3` consecutive-break transitions (`p_ind = 0.0253`).
 
 ### 3. Rolling Deterioration, Regime Flip & Overfitting Collapse
 

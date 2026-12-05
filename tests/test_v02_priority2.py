@@ -24,3 +24,4 @@ def test_backtest_records_severity_and_independence():
     rets = pd.read_parquet("data/harvested/quant_daily_returns.parquet")
     res = backtest_var_models(rets, "2022-01-01", "2022-12-31", alpha=0.01)
     assert res[0].max_excess_pct > res[0].avg_excess_pct > 0.0
+    assert 0.0 <= res[-1].binom_p_value <= 1.0
