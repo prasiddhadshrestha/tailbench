@@ -87,6 +87,7 @@ def evaluate_dixon_coles_walk_forward(
     df: pd.DataFrame,
     target_season: str = "2425",
     half_life_days: float = 180.0,
+    refit_days: int = 1,
 ) -> SeasonEval:
     """Walk-forward evaluation of joint Dixon-Coles on target_season."""
     work = df.copy()
@@ -106,9 +107,14 @@ def evaluate_dixon_coles_walk_forward(
     model_sq_errors: list[float] = []
     market_sq_errors: list[float] = []
 
+    last_fit: pd.Timestamp | None = None
+    team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
+
     for match_date, day_matches in target.groupby("Date_dt", sort=True):
-        hist = work[work["Date_dt"] < match_date]
-        team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, half_life_days)
+        if last_fit is None or (match_date - last_fit).days >= refit_days:
+            hist = work[work["Date_dt"] < match_date]
+            team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, half_life_days)
+            last_fit = match_date
         for row in day_matches.itertuples():
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
