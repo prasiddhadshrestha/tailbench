@@ -19,7 +19,8 @@ I wanted one probabilistic engine that connects Winter `STAT 200` (distributions
 | `prem/market.py` | `PARTIAL` | Walk-forward quarter-Kelly paper betting on `2425`: proved `10%` edge trap (`-3.11%` PSC / `-6.82%` B365 vs `-1.50%` / `-0.60%` at `5%` edge). Pending trace. | [market.py](src/tailbench/prem/market.py) |
 | `prem/ratings.py` | `UNDERSTOOD` | Verified walk-forward Poisson ratings (`half_life_days=180` -> `0.5839` Brier vs `0.5974` frozen & `0.5751` Pinnacle), historical promoted-team priors, and `shrink_k=2.5` small-sample anchor. | [ratings.py](src/tailbench/prem/ratings.py) |
 | `quant/tail_risk.py` | `UNDERSTOOD` | Verified 4-way `99% VaR` Kupiec backtest + RiskMetrics `0.94` `sigma_ewma` fading-memory thermometer (`EWMA + Student-t` passed `2022` `3/251`, `p=0.7630` vs `15` Normal). | [tail_risk.py](src/tailbench/quant/tail_risk.py) |
-| `cli.py` | `PARTIAL` | Built `uv run tailbench --plots` CLI generating 3 PNG charts in `docs/assets/` (`11/11` pytest, `0` ruff). Pending trace. | [cli.py](src/tailbench/cli.py) |
+| `cli.py` | `PARTIAL` | Built `uv run tailbench --plots` CLI generating 4 PNG charts in `docs/assets/` (`20/20` full-suite pytest, `0` ruff). Pending trace. | [cli.py](src/tailbench/cli.py) |
+| **Failure Nodes** | `ACTIVE` | Logged `FN-01` to `FN-05` covering `v0.1.0 -> v0.2.0 -> v0.2.1` bugs, model failures, and audit fixes. | [failure-nodes.md](docs/pras/failure-nodes.md) |
 
 ---
 
