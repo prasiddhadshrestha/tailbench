@@ -2,6 +2,10 @@
 
 **Stress-testing statistical models under distribution shift.**
 
+[![CI](https://github.com/prasiddhadshrestha/tailbench/actions/workflows/ci.yml/badge.svg)](https://github.com/prasiddhadshrestha/tailbench/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Case Study:** [Why 'Safe' Portfolios and Betting Models Snap in the Tail](https://prasi.dev/notes/tailbench-fat-tails) ([`prasi.dev/projects#tailbench`](https://prasi.dev/projects#tailbench))
 
 `tailbench` investigates one core question across two completely different noisy environments (Premier League football and multi-asset financial risk):
