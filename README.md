@@ -2,6 +2,8 @@
 
 **Stress-testing statistical models under distribution shift.**
 
+**Case Study:** [Why 'Safe' Portfolios and Betting Models Snap in the Tail](https://prasi.dev/notes/tailbench-fat-tails) ([`prasi.dev/projects#tailbench`](https://prasi.dev/projects#tailbench))
+
 `tailbench` investigates one core question across two completely different noisy environments (Premier League football and multi-asset financial risk):
 
 > *How much should we trust a model trained on yesterday's world when tomorrow's world behaves differently, and when does adaptation help vs. overreact to noise?*
