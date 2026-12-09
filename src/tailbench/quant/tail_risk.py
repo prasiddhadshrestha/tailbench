@@ -95,7 +95,12 @@ def backtest_var_models(
     t_scale = math.sqrt(df_t / (df_t - 2.0))
     z_t = float(student_t.ppf(alpha, df=df_t) / t_scale)
 
-    names = ["Normal", f"Student-t(df={int(df_t)})", "EWMA Normal", f"EWMA Student-t(df={int(df_t)})"]
+    names = [
+        "Normal",
+        f"Student-t(df={int(df_t)})",
+        "EWMA Normal",
+        f"EWMA Student-t(df={int(df_t)})",
+    ]
     hits_map: dict[str, list[int]] = {n: [] for n in names}
     excess_map: dict[str, list[float]] = {n: [] for n in names}
     n_days = 0

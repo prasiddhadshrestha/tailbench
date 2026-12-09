@@ -17,7 +17,9 @@ class SeasonEval:
     market_brier: float | None
 
 
-def compute_promoted_prior(df: pd.DataFrame, target_season: str) -> tuple[float, float, float, float]:
+def compute_promoted_prior(
+    df: pd.DataFrame, target_season: str
+) -> tuple[float, float, float, float]:
     """Measure average Attack/Defense multipliers of newly promoted teams before target_season."""
     seasons = sorted(df["Season"].unique())
     idx = seasons.index(target_season)
@@ -124,18 +126,30 @@ def evaluate_walk_forward(
         if half_life_days is None:
             hist = hist[hist["Season"] == prev_season]
 
-        avg_h, avg_a, ratings = fit_weighted_ratings(hist, match_date, half_life_days, promo, prev_teams)
+        avg_h, avg_a, ratings = fit_weighted_ratings(
+            hist, match_date, half_life_days, promo, prev_teams
+        )
         for row in day_matches.itertuples():
-            hr = ratings.get(row.HomeTeam, promo if row.HomeTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0))
-            ar = ratings.get(row.AwayTeam, promo if row.AwayTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0))
+            hr = ratings.get(
+                row.HomeTeam, promo if row.HomeTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0)
+            )
+            ar = ratings.get(
+                row.AwayTeam, promo if row.AwayTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0)
+            )
             lam_h = max(0.05, avg_h * hr[0] * ar[3])
             lam_a = max(0.05, avg_a * ar[2] * hr[1])
             ph, pd_p, pa = poisson_1x2(lam_h, lam_a)
 
-            y = (1.0, 0.0, 0.0) if row.FTR == "H" else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            y = (
+                (1.0, 0.0, 0.0)
+                if row.FTR == "H"
+                else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            )
             model_sq_errors.append((ph - y[0]) ** 2 + (pd_p - y[1]) ** 2 + (pa - y[2]) ** 2)
 
-            if hasattr(row, "PSCH") and not (math.isnan(row.PSCH) or math.isnan(row.PSCD) or math.isnan(row.PSCA)):
+            if hasattr(row, "PSCH") and not (
+                math.isnan(row.PSCH) or math.isnan(row.PSCD) or math.isnan(row.PSCA)
+            ):
                 inv = (1.0 / row.PSCH, 1.0 / row.PSCD, 1.0 / row.PSCA)
                 s_inv = sum(inv)
                 mh, md, ma = inv[0] / s_inv, inv[1] / s_inv, inv[2] / s_inv

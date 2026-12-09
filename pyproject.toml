@@ -23,8 +23,26 @@ tailbench = "tailbench.cli:main"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=6.0",
     "ruff>=0.6",
+    "mypy>=1.13",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.6",
+    "mypy>=1.13",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["pandas", "scipy", "scipy.*", "matplotlib", "matplotlib.*"]
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100
@@ -32,3 +50,6 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+markers = [
+    "slow: marks heavy walk-forward MLE or full CLI plot generation tests",
+]

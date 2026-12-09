@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,9 @@ from scipy.stats import poisson
 from tailbench.prem.ratings import SeasonEval, compute_promoted_prior
 
 
-def dixon_coles_tau(x: np.ndarray, y: np.ndarray, lam_h: np.ndarray, lam_a: np.ndarray, rho: float) -> np.ndarray:
+def dixon_coles_tau(
+    x: np.ndarray, y: np.ndarray, lam_h: np.ndarray, lam_a: np.ndarray, rho: float
+) -> np.ndarray:
     """Low-score correlation adjustment tau(x, y) for (0,0), (1,0), (0,1), (1,1)."""
     tau = np.ones_like(lam_h, dtype=float)
     m00 = (x == 0) & (y == 0)
@@ -24,6 +27,27 @@ def dixon_coles_tau(x: np.ndarray, y: np.ndarray, lam_h: np.ndarray, lam_a: np.n
     tau[m01] = np.clip(1.0 + lam_h[m01] * rho, 1e-6, None)
     tau[m11] = np.clip(1.0 - rho, 1e-6, None)
     return tau
+
+
+@overload
+def dixon_coles_1x2(
+    lam_h: float,
+    lam_a: float,
+    rho: float,
+    max_goals: int = 10,
+    return_diagnostics: Literal[False] = False,
+) -> tuple[float, float, float]: ...
+
+
+@overload
+def dixon_coles_1x2(
+    lam_h: float,
+    lam_a: float,
+    rho: float,
+    max_goals: int = 10,
+    *,
+    return_diagnostics: Literal[True],
+) -> tuple[float, float, float, bool, float]: ...
 
 
 def dixon_coles_1x2(
@@ -123,7 +147,8 @@ def evaluate_dixon_coles_walk_forward(
     market_sq_errors: list[float] = []
 
     last_fit: pd.Timestamp | None = None
-    team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
+    team_params: dict[str, tuple[float, float]] = {}
+    mu, home_adv, rho = 0.15, 0.25, -0.05
 
     for match_date, day_matches in target.groupby("Date_dt", sort=True):
         if last_fit is None or (match_date - last_fit).days >= refit_days:
@@ -131,7 +156,9 @@ def evaluate_dixon_coles_walk_forward(
             team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, half_life_days)
             last_fit = match_date
         for row in day_matches.itertuples():
-            if not hasattr(row, "PSCH") or any(math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)):
+            if not hasattr(row, "PSCH") or any(
+                math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)
+            ):
                 continue
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
@@ -139,10 +166,16 @@ def evaluate_dixon_coles_walk_forward(
             lam_a = math.exp(mu + aa + hd)
             ph, pd_p, pa = dixon_coles_1x2(lam_h, lam_a, rho)
 
-            y = (1.0, 0.0, 0.0) if row.FTR == "H" else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            y = (
+                (1.0, 0.0, 0.0)
+                if row.FTR == "H"
+                else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            )
             model_sq_errors.append((ph - y[0]) ** 2 + (pd_p - y[1]) ** 2 + (pa - y[2]) ** 2)
 
-            if hasattr(row, "PSCH") and not (math.isnan(row.PSCH) or math.isnan(row.PSCD) or math.isnan(row.PSCA)):
+            if hasattr(row, "PSCH") and not (
+                math.isnan(row.PSCH) or math.isnan(row.PSCD) or math.isnan(row.PSCA)
+            ):
                 inv = (1.0 / row.PSCH, 1.0 / row.PSCD, 1.0 / row.PSCA)
                 s_inv = sum(inv)
                 mh, md, ma = inv[0] / s_inv, inv[1] / s_inv, inv[2] / s_inv
@@ -179,7 +212,8 @@ def evaluate_dixon_coles_paired_audit(
     clip_count = 0
     grid_totals: list[float] = []
     last_fit: pd.Timestamp | None = None
-    team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
+    team_params: dict[str, tuple[float, float]] = {}
+    mu, home_adv, rho = 0.15, 0.25, -0.05
     season_start = target["Date_dt"].min()
 
     for match_date, day_matches in target.groupby("Date_dt", sort=True):
@@ -190,18 +224,27 @@ def evaluate_dixon_coles_paired_audit(
         week_id = int((match_date - season_start).days // 7)
 
         for row in day_matches.itertuples():
-            if not hasattr(row, "PSCH") or any(math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)):
+            if not hasattr(row, "PSCH") or any(
+                math.isnan(x) or x <= 1.01 for x in (row.PSCH, row.PSCD, row.PSCA)
+            ):
                 continue
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
             ph, pd_p, pa, clipped, total = dixon_coles_1x2(
-                math.exp(mu + home_adv + ha + ad), math.exp(mu + aa + hd), rho, return_diagnostics=True
+                math.exp(mu + home_adv + ha + ad),
+                math.exp(mu + aa + hd),
+                rho,
+                return_diagnostics=True,
             )
             if clipped:
                 clip_count += 1
             grid_totals.append(total)
 
-            y = (1.0, 0.0, 0.0) if row.FTR == "H" else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            y = (
+                (1.0, 0.0, 0.0)
+                if row.FTR == "H"
+                else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+            )
             dc_errs.append((ph - y[0]) ** 2 + (pd_p - y[1]) ** 2 + (pa - y[2]) ** 2)
 
             inv = (1.0 / row.PSCH, 1.0 / row.PSCD, 1.0 / row.PSCA)
@@ -211,9 +254,15 @@ def evaluate_dixon_coles_paired_audit(
             psc_prop_errs.append((mh - y[0]) ** 2 + (md - y[1]) ** 2 + (ma - y[2]) ** 2)
             # Additive de-vig (equal margin subtraction)
             vig_each = (s_inv - 1.0) / 3.0
-            ah, ad_p, aa_p = max(1e-4, inv[0] - vig_each), max(1e-4, inv[1] - vig_each), max(1e-4, inv[2] - vig_each)
+            ah, ad_p, aa_p = (
+                max(1e-4, inv[0] - vig_each),
+                max(1e-4, inv[1] - vig_each),
+                max(1e-4, inv[2] - vig_each),
+            )
             s_add = ah + ad_p + aa_p
-            psc_add_errs.append((ah / s_add - y[0]) ** 2 + (ad_p / s_add - y[1]) ** 2 + (aa_p / s_add - y[2]) ** 2)
+            psc_add_errs.append(
+                (ah / s_add - y[0]) ** 2 + (ad_p / s_add - y[1]) ** 2 + (aa_p / s_add - y[2]) ** 2
+            )
             week_ids.append(week_id)
 
     return {

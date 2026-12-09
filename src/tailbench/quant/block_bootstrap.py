@@ -21,7 +21,9 @@ def historical_block_bootstrap_21d(
     rng = np.random.default_rng(seed)
     starts = rng.integers(0, max_start + 1, size=(n_paths, n_blocks_needed))
     offsets = np.arange(block_len)[None, None, :]
-    sampled = port[starts[:, :, None] + offsets].reshape(n_paths, n_blocks_needed * block_len)[:, :horizon_days]
+    sampled = port[starts[:, :, None] + offsets].reshape(n_paths, n_blocks_needed * block_len)[
+        :, :horizon_days
+    ]
 
     cum_ret = np.prod(1.0 + sampled, axis=1) - 1.0
     q95 = float(np.quantile(cum_ret, 0.05))

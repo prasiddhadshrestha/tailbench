@@ -1,6 +1,7 @@
 """Unit tests for joint Dixon-Coles Poisson model."""
 
 import pandas as pd
+import pytest
 
 from tailbench.prem.dixon_coles import (
     dixon_coles_1x2,
@@ -15,6 +16,7 @@ def test_dixon_coles_1x2_sums_to_one():
     assert abs((ph + pd_p + pa) - 1.0) < 1e-6
 
 
+@pytest.mark.slow
 def test_paired_audit_skips_nan_odds():
     df = pd.read_parquet("data/harvested/prem_10seasons.parquet").copy()
     mask = df["Season"] == "2425"
@@ -25,6 +27,7 @@ def test_paired_audit_skips_nan_odds():
     assert len(audit["psc_prop_errors"]) == 379
 
 
+@pytest.mark.slow
 def test_dixon_coles_beats_independent_ratings():
     df = pd.read_parquet("data/harvested/prem_10seasons.parquet")
     indep = evaluate_walk_forward(df, target_season="2425", half_life_days=180.0)

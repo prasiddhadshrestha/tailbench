@@ -54,7 +54,8 @@ def run_paper_betting(
     bet_returns: list[float] = []
     bet_records: list[tuple[int, float, float]] = []  # (7-day block_id, stake_frac, unit_return)
     last_fit: pd.Timestamp | None = None
-    team_params, mu, home_adv, rho = {}, 0.15, 0.25, -0.05
+    team_params: dict[str, tuple[float, float]] = {}
+    mu, home_adv, rho = 0.15, 0.25, -0.05
     season_start = target["Date_dt"].min()
 
     col_h, col_d, col_a = f"{odds_prefix}H", f"{odds_prefix}D", f"{odds_prefix}A"
@@ -73,7 +74,9 @@ def run_paper_betting(
 
             ha, hd = team_params.get(row.HomeTeam, (promo_att, promo_def))
             aa, ad = team_params.get(row.AwayTeam, (promo_att, promo_def))
-            ph, pd_p, pa = dixon_coles_1x2(math.exp(mu + home_adv + ha + ad), math.exp(mu + aa + hd), rho)
+            ph, pd_p, pa = dixon_coles_1x2(
+                math.exp(mu + home_adv + ha + ad), math.exp(mu + aa + hd), rho
+            )
 
             candidates = [("H", ph, oh), ("D", pd_p, od), ("A", pa, oa)]
             best_side, best_p, best_odds = max(candidates, key=lambda c: c[1] * c[2] - 1.0)

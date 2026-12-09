@@ -16,6 +16,14 @@
 
 ## Key Empirical Findings
 
+```mermaid
+flowchart LR
+    P["Prem 10-Season Parquet"] --> DC["dixon_coles.py (Walk-Forward MLE)"]
+    Q["Multi-Asset SPY/QQQ/TLT/GLD"] --> TR["tail_risk.py (EWMA + Student-t VaR)"]
+    DC --> CI["calibration.py (Paired & 7d Block Bootstrap)"]
+    TR --> CI
+```
+
 ### 1. Premier League Calibration & Uncertainty (`2024-25` Season, `380` Matches)
 
 ![Premier League Calibration Ladder](docs/assets/prem_brier_ladder.png)

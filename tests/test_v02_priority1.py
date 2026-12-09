@@ -1,6 +1,7 @@
 """v0.2.0 Priority 1 statistical validity tests (paired/block CIs, de-vigging, tau admissibility)."""
 
 import pandas as pd
+import pytest
 
 from tailbench.core.calibration import block_bootstrap_ci, paired_bootstrap_ci
 from tailbench.prem.dixon_coles import evaluate_dixon_coles_paired_audit
@@ -14,6 +15,7 @@ def test_paired_and_block_bootstrap_ci():
     assert lo_b <= mean_b <= hi_b
 
 
+@pytest.mark.slow
 def test_dixon_coles_tau_admissibility_no_clipping():
     df = pd.read_parquet("data/harvested/prem_10seasons.parquet")
     audit = evaluate_dixon_coles_paired_audit(df, target_season="2425", refit_days=7)
@@ -21,6 +23,7 @@ def test_dixon_coles_tau_admissibility_no_clipping():
     assert audit["min_grid_total"] > 0.995
 
 
+@pytest.mark.slow
 def test_market_roi_has_bootstrap_ci():
     df = pd.read_parquet("data/harvested/prem_10seasons.parquet")
     res = run_paper_betting(df, target_season="2425", odds_prefix="PSC", min_edge=0.05)

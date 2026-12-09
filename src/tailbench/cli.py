@@ -29,7 +29,17 @@ def generate_plots(
 ) -> list[Path]:
     """Render 3 clean summary charts into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"figure.facecolor": "#0d1117", "axes.facecolor": "#161b22", "text.color": "#e6edf3", "axes.labelcolor": "#e6edf3", "xtick.color": "#8b949e", "ytick.color": "#8b949e", "axes.edgecolor": "#30363d"})
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "#0d1117",
+            "axes.facecolor": "#161b22",
+            "text.color": "#e6edf3",
+            "axes.labelcolor": "#e6edf3",
+            "xtick.color": "#8b949e",
+            "ytick.color": "#8b949e",
+            "axes.edgecolor": "#30363d",
+        }
+    )
 
     # 1. Prem Brier Ladder
     p1 = out_dir / "prem_brier_ladder.png"
@@ -55,7 +65,13 @@ def generate_plots(
     k_breaks = [x[1] for x in kupiec_2022]
     k_colors = ["#f85149" if x[2] < 0.05 else "#3fb950" for x in kupiec_2022]
     bars = ax.bar(k_labels, k_breaks, color=k_colors)
-    ax.axhline(2.5, color="#f0883e", linestyle="--", linewidth=1.5, label="Expected Breaks (1% of 251d = 2.5)")
+    ax.axhline(
+        2.5,
+        color="#f0883e",
+        linestyle="--",
+        linewidth=1.5,
+        label="Expected Breaks (1% of 251d = 2.5)",
+    )
     ax.set_ylabel("99% VaR Breaks (2022 Rate Shock)")
     ax.set_title("Kupiec 99% VaR Backtest: Only EWMA + Student-t Passes (p=0.763)")
     ax.legend(facecolor="#161b22", edgecolor="#30363d")
@@ -68,12 +84,20 @@ def generate_plots(
     # 3. Regime Correlation Flip & 10k Overfit Collapse
     p3 = out_dir / "quant_regime_and_overfit.png"
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 3.8))
-    ax1.bar(["Calm 2015-19", "Crash 2022"], [regime["calm_corr"], regime["crash_2022_corr"]], color=["#3fb950", "#f85149"])
+    ax1.bar(
+        ["Calm 2015-19", "Crash 2022"],
+        [regime["calm_corr"], regime["crash_2022_corr"]],
+        color=["#3fb950", "#f85149"],
+    )
     ax1.axhline(0.0, color="#8b949e", linewidth=0.8)
     ax1.set_title("SPY vs. TLT Bond Correlation Flip")
     ax1.set_ylabel("Correlation")
 
-    ax2.bar(["Best of 10k (In)", "Same Rule (Out)"], [overfit["best_in_sample_sharpe"], overfit["same_rule_out_of_sample_sharpe"]], color=["#58a6ff", "#f85149"])
+    ax2.bar(
+        ["Best of 10k (In)", "Same Rule (Out)"],
+        [overfit["best_in_sample_sharpe"], overfit["same_rule_out_of_sample_sharpe"]],
+        color=["#58a6ff", "#f85149"],
+    )
     ax2.axhline(0.0, color="#8b949e", linewidth=0.8)
     ax2.set_title("10,000-Rule Overfit Collapse (SPY)")
     ax2.set_ylabel("Annualized Sharpe")
@@ -85,8 +109,12 @@ def generate_plots(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="tailbench: Prem + Quant calibration & tail-risk CLI")
-    parser.add_argument("--data-dir", default="data/harvested", help="Directory with harvested parquet/json files")
+    parser = argparse.ArgumentParser(
+        description="tailbench: Prem + Quant calibration & tail-risk CLI"
+    )
+    parser.add_argument(
+        "--data-dir", default="data/harvested", help="Directory with harvested parquet/json files"
+    )
     parser.add_argument("--plots", action="store_true", help="Generate PNG charts in --plot-dir")
     parser.add_argument("--plot-dir", default="docs/assets", help="Output directory for PNG charts")
     args = parser.parse_args(argv)
@@ -112,7 +140,9 @@ def main(argv: list[str] | None = None) -> int:
 
     bet_psc = run_paper_betting(prem_df, "2425", "PSC", 0.05)
     bet_b365 = run_paper_betting(prem_df, "2425", "B365", 0.05)
-    print(f"  Paper Betting (5% edge): PSC ROI={bet_psc.roi_pct:+.2f}% | B365 ROI={bet_b365.roi_pct:+.2f}%")
+    print(
+        f"  Paper Betting (5% edge): PSC ROI={bet_psc.roi_pct:+.2f}% | B365 ROI={bet_b365.roi_pct:+.2f}%"
+    )
 
     k_2022 = backtest_var_models(rets_df, "2022-01-01", "2022-12-31", alpha=0.01)
     print("\n=== Quant 2022 Rate Shock (99% VaR Kupiec) ===")
@@ -122,8 +152,12 @@ def main(argv: list[str] | None = None) -> int:
 
     regime = correlation_regime_shift(rets_df, "SPY", "TLT")
     print("\n=== Regime Shift & CAPM Beta ===")
-    print(f"  SPY vs TLT: calm={regime['calm_corr']} -> 2022={regime['crash_2022_corr']} (delta={regime['delta']:+.4f})")
-    print(f"  CAPM Beta vs SPY: QQQ={capm_beta(rets_df['QQQ'], rets_df['SPY'])}, GLD={capm_beta(rets_df['GLD'], rets_df['SPY'])}, TLT={capm_beta(rets_df['TLT'], rets_df['SPY'])}")
+    print(
+        f"  SPY vs TLT: calm={regime['calm_corr']} -> 2022={regime['crash_2022_corr']} (delta={regime['delta']:+.4f})"
+    )
+    print(
+        f"  CAPM Beta vs SPY: QQQ={capm_beta(rets_df['QQQ'], rets_df['SPY'])}, GLD={capm_beta(rets_df['GLD'], rets_df['SPY'])}, TLT={capm_beta(rets_df['TLT'], rets_df['SPY'])}"
+    )
 
     if args.plots:
         paths = generate_plots(
@@ -133,7 +167,11 @@ def main(argv: list[str] | None = None) -> int:
             overfit,
             Path(args.plot_dir),
         )
-        paths.append(plot_rolling_deterioration(prem_df, rets_df, Path(args.plot_dir) / "rolling_deterioration.png"))
+        paths.append(
+            plot_rolling_deterioration(
+                prem_df, rets_df, Path(args.plot_dir) / "rolling_deterioration.png"
+            )
+        )
         print(f"\nGenerated {len(paths)} charts in {args.plot_dir}")
     return 0
 

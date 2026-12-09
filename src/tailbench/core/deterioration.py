@@ -19,7 +19,9 @@ from tailbench.prem.ratings import (
 )
 
 
-def rolling_prem_brier(df: pd.DataFrame, target_season: str = "2425", window: int = 40) -> pd.DataFrame:
+def rolling_prem_brier(
+    df: pd.DataFrame, target_season: str = "2425", window: int = 40
+) -> pd.DataFrame:
     """Compute rolling window-match Brier scores for Frozen 2324, DC 180d, and Pinnacle."""
     audit = evaluate_dixon_coles_paired_audit(df, target_season=target_season, refit_days=7)
 
@@ -37,10 +39,20 @@ def rolling_prem_brier(df: pd.DataFrame, target_season: str = "2425", window: in
     )
     frozen_errs = []
     for row in work[work["Season"] == target_season].itertuples():
-        hr = ratings_2324.get(row.HomeTeam, promo if row.HomeTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0))
-        ar = ratings_2324.get(row.AwayTeam, promo if row.AwayTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0))
-        ph, pd_p, pa = poisson_1x2(max(0.05, avg_h * hr[0] * ar[3]), max(0.05, avg_a * ar[2] * hr[1]))
-        y = (1.0, 0.0, 0.0) if row.FTR == "H" else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+        hr = ratings_2324.get(
+            row.HomeTeam, promo if row.HomeTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0)
+        )
+        ar = ratings_2324.get(
+            row.AwayTeam, promo if row.AwayTeam not in prev_teams else (1.0, 1.0, 1.0, 1.0)
+        )
+        ph, pd_p, pa = poisson_1x2(
+            max(0.05, avg_h * hr[0] * ar[3]), max(0.05, avg_a * ar[2] * hr[1])
+        )
+        y = (
+            (1.0, 0.0, 0.0)
+            if row.FTR == "H"
+            else ((0.0, 1.0, 0.0) if row.FTR == "D" else (0.0, 0.0, 1.0))
+        )
         frozen_errs.append((ph - y[0]) ** 2 + (pd_p - y[1]) ** 2 + (pa - y[2]) ** 2)
 
     out = pd.DataFrame(
@@ -78,33 +90,80 @@ def rolling_quant_break_rate(rets: pd.DataFrame, window_days: int = 126) -> pd.D
             hits_norm.append(100.0 if vals[i] < mu + z_norm * sigma else 0.0)
             hits_ewma_t.append(100.0 if vals[i] < mu + z_t * sigma_ewma else 0.0)
 
-    return pd.DataFrame(
-        {
-            "date": rec_dates,
-            "normal_rate_pct": pd.Series(hits_norm).rolling(window_days).mean(),
-            "ewma_t_rate_pct": pd.Series(hits_ewma_t).rolling(window_days).mean(),
-        }
-    ).dropna().reset_index(drop=True)
+    return (
+        pd.DataFrame(
+            {
+                "date": rec_dates,
+                "normal_rate_pct": pd.Series(hits_norm).rolling(window_days).mean(),
+                "ewma_t_rate_pct": pd.Series(hits_ewma_t).rolling(window_days).mean(),
+            }
+        )
+        .dropna()
+        .reset_index(drop=True)
+    )
 
 
-def plot_rolling_deterioration(prem_df: pd.DataFrame, rets_df: pd.DataFrame, out_path: Path) -> Path:
+def plot_rolling_deterioration(
+    prem_df: pd.DataFrame, rets_df: pd.DataFrame, out_path: Path
+) -> Path:
     """Render side-by-side rolling deterioration chart across Prem and Quant."""
     prem_roll = rolling_prem_brier(prem_df)
     quant_roll = rolling_quant_break_rate(rets_df)
 
-    plt.rcParams.update({"figure.facecolor": "#0d1117", "axes.facecolor": "#161b22", "text.color": "#e6edf3", "axes.labelcolor": "#e6edf3", "xtick.color": "#8b949e", "ytick.color": "#8b949e", "axes.edgecolor": "#30363d"})
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "#0d1117",
+            "axes.facecolor": "#161b22",
+            "text.color": "#e6edf3",
+            "axes.labelcolor": "#e6edf3",
+            "xtick.color": "#8b949e",
+            "ytick.color": "#8b949e",
+            "axes.edgecolor": "#30363d",
+        }
+    )
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.0))
 
-    ax1.plot(prem_roll["match_num"], prem_roll["frozen_2324"], label="Frozen 2324", color="#f85149", linewidth=1.6)
-    ax1.plot(prem_roll["match_num"], prem_roll["dc_180d"], label="Dixon-Coles 180d", color="#58a6ff", linewidth=1.6)
-    ax1.plot(prem_roll["match_num"], prem_roll["pinnacle"], label="Pinnacle Closing", color="#3fb950", linestyle="--", linewidth=1.4)
+    ax1.plot(
+        prem_roll["match_num"],
+        prem_roll["frozen_2324"],
+        label="Frozen 2324",
+        color="#f85149",
+        linewidth=1.6,
+    )
+    ax1.plot(
+        prem_roll["match_num"],
+        prem_roll["dc_180d"],
+        label="Dixon-Coles 180d",
+        color="#58a6ff",
+        linewidth=1.6,
+    )
+    ax1.plot(
+        prem_roll["match_num"],
+        prem_roll["pinnacle"],
+        label="Pinnacle Closing",
+        color="#3fb950",
+        linestyle="--",
+        linewidth=1.4,
+    )
     ax1.set_title("Prem 2425: Rolling 40-Match Brier Score")
     ax1.set_xlabel("Match # in Season")
     ax1.set_ylabel("Rolling Brier (Lower = Better)")
     ax1.legend(facecolor="#161b22", edgecolor="#30363d", fontsize=8)
 
-    ax2.plot(quant_roll["date"], quant_roll["normal_rate_pct"], label="Normal (252d flat)", color="#f85149", linewidth=1.6)
-    ax2.plot(quant_roll["date"], quant_roll["ewma_t_rate_pct"], label="EWMA Student-t (df=4)", color="#3fb950", linewidth=1.6)
+    ax2.plot(
+        quant_roll["date"],
+        quant_roll["normal_rate_pct"],
+        label="Normal (252d flat)",
+        color="#f85149",
+        linewidth=1.6,
+    )
+    ax2.plot(
+        quant_roll["date"],
+        quant_roll["ewma_t_rate_pct"],
+        label="EWMA Student-t (df=4)",
+        color="#3fb950",
+        linewidth=1.6,
+    )
     ax2.axhline(1.0, color="#f0883e", linestyle="--", linewidth=1.2, label="Promised 1.0% Rate")
     ax2.set_title("Quant 2020-2026: Rolling 6-Mo 99% VaR Break %")
     ax2.set_ylabel("Break Rate (%)")

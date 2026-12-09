@@ -2,9 +2,12 @@
 
 from pathlib import Path
 
+import pytest
+
 from tailbench.cli import main
 
 
+@pytest.mark.slow
 def test_cli_generates_plots(tmp_path: Path):
     rc = main(["--plots", "--plot-dir", str(tmp_path)])
     assert rc == 0

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 
@@ -15,18 +17,28 @@ def evaluate_multi_season_prem(
     refit_days: int = 14,
 ) -> dict[str, object]:
     """Aggregate paired DC vs. Pinnacle Brier scores across multiple seasons."""
-    dc_all, psc_all, blocks_all = [], [], []
+    dc_all: list[np.ndarray] = []
+    psc_all: list[np.ndarray] = []
+    blocks_all: list[np.ndarray] = []
     per_season = []
 
     for s in seasons:
         audit = evaluate_dixon_coles_paired_audit(df, target_season=s, refit_days=refit_days)
-        dc_e = audit["dc_errors"]
-        psc_e = audit["psc_prop_errors"]
-        w_ids = np.array([f"{s}_{w}" for w in audit["week_ids"]])
+        dc_e = cast(np.ndarray, audit["dc_errors"])
+        psc_e = cast(np.ndarray, audit["psc_prop_errors"])
+        week_ids = cast(list[int], audit["week_ids"])
+        w_ids = np.array([f"{s}_{w}" for w in week_ids])
         dc_all.append(dc_e)
         psc_all.append(psc_e)
         blocks_all.append(w_ids)
-        per_season.append({"season": s, "n": len(dc_e), "dc": round(float(dc_e.mean()), 4), "psc": round(float(psc_e.mean()), 4)})
+        per_season.append(
+            {
+                "season": s,
+                "n": len(dc_e),
+                "dc": round(float(dc_e.mean()), 4),
+                "psc": round(float(psc_e.mean()), 4),
+            }
+        )
 
     dc_cat = np.concatenate(dc_all)
     psc_cat = np.concatenate(psc_all)

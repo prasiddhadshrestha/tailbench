@@ -22,14 +22,18 @@ class SyntheticEwmaSummary:
     spike_overshoot_pct: float
 
 
-def generate_regime_series(seed: int = 42, inject_spikes: bool = True) -> tuple[np.ndarray, np.ndarray]:
+def generate_regime_series(
+    seed: int = 42, inject_spikes: bool = True
+) -> tuple[np.ndarray, np.ndarray]:
     """Generate 1,500-day return series with known volatility regimes: 1% -> 3% -> 1%."""
     rng = np.random.default_rng(seed)
-    true_sigma = np.concatenate([
-        np.full(500, 0.01),
-        np.full(500, 0.03),
-        np.full(500, 0.01),
-    ])
+    true_sigma = np.concatenate(
+        [
+            np.full(500, 0.01),
+            np.full(500, 0.03),
+            np.full(500, 0.01),
+        ]
+    )
     returns = rng.normal(0.0, true_sigma)
     if inject_spikes:
         for idx in (150, 350, 1250):
