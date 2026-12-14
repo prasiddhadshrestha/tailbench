@@ -4,7 +4,7 @@ Keep the `.py` filenames sharp for GitHub. Use this page whenever a filename sou
 
 ---
 
-## Core Ideas You Already Own (`UNDERSTOOD`)
+## Core Statistical & Risk Modules
 
 * **`prem/ratings.py`** -> **The Fading-Memory Team Ranker.**
   Ranks Premier League teams using recent games more than old ones (`180`-day half-life), and gives newly promoted teams a realistic starting handicap.

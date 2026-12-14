@@ -51,9 +51,8 @@ tailbench/
 │   ├── quant_kupiec_2022.png
 │   ├── quant_regime_and_overfit.png
 │   └── rolling_deterioration.png               # NEW v0.2: rolling Prem Brier & Quant 6-mo VaR break %
-├── tests/                                      # test_core, test_prem_ratings, test_dixon_coles, test_market,
-│                                               # test_tail_risk, test_cli, test_v02_priority1/2/3
-└── PRAS.md                                     # 2 UNDERSTOOD, 7 PARTIAL, 0 UNVERIFIED, 0 drift
+└── tests/                                      # test_core, test_prem_ratings, test_dixon_coles, test_market,
+                                                # test_tail_risk, test_cli, test_v02_priority1/2/3
 ```
 
 ---
@@ -125,9 +124,8 @@ Added `christoffersen_ind_test` (1998 Markov transition likelihood-ratio test on
 - **Verified Checks (`dad0531` / `3a8d857`):**
   - `uv run ruff check src tests`: `0` errors
   - `uv run pytest -v` (full repository suite): **`20/20` passed** (`596.78s`)
-  - `owngit_sensor.py --strict`: exit `0` (`0` drift, `0` traps, `0` `UNVERIFIED`; `2` `UNDERSTOOD`, `7` `PARTIAL`, `5` logged Failure Nodes `FN-01`..`FN-05` in `docs/pras/failure-nodes.md`)
+  - Failure analysis: `5` logged Failure Nodes (`FN-01`..`FN-05`) in `docs/pras/failure-nodes.md`
 - **Still Open for Future `v0.3.0`:**
   1. Historical block bootstrap vs. parametric `500k` Monte Carlo in `quant/`.
   2. Multi-season (`1516-2425`) walk-forward Brier & ROI aggregation in `prem/` (to shrink the `[-16%, +24%]` 1-season ROI CI).
   3. Analytic gradient for `fit_dixon_coles` to cut daily-refit runtime (`~2-3 min` -> `<10s`).
-  4. Completing `PRAS.md` traces for the `7` remaining `PARTIAL` modules during Winter `STAT 200` to reach `ZONE 2: OWNED`.

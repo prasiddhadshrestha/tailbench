@@ -31,8 +31,7 @@ tailbench/
 │   ├── prem_brier_ladder.png
 │   ├── quant_kupiec_2022.png
 │   └── quant_regime_and_overfit.png
-├── tests/                              # 11 pytest tests across core, prem, quant, cli
-└── PRAS.md                             # Module-by-module ownership ledger
+└── tests/                              # 11 pytest tests across core, prem, quant, cli
 ```
 
 ---
@@ -139,4 +138,4 @@ tailbench/
 2. **Score-Only Ceiling (`prem/`):** Dixon-Coles cannot observe injuries, suspensions, or managerial changes; large model-vs-market divergences (`>=10%` edge) reflect missing team news rather than market inefficiency.
 3. **Exogenous Jump Risk (`quant/`):** `EWMA (0.94)` adapts cleanly to sustained volatility regimes (`2022`) but cannot anticipate sudden overnight discontinuities (`2020` COVID).
 4. **Independence vs. Serial Dependence in Kupiec:** Kupiec POF tests unconditional coverage (total breaks), not whether breaks cluster on consecutive days (Christoffersen independence test is not yet implemented).
-5. **Test & Sensor Status:** `11/11` `pytest` passing, `0` `ruff` errors, `owngit_sensor.py --strict` exit `0` (`0` drift, `0` traps; `2` `UNDERSTOOD`, `6` `PARTIAL`).
+5. **Test Status:** `11/11` `pytest` passing and `0` `ruff` errors.

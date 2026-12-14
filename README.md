@@ -88,4 +88,4 @@ src/tailbench/
 ## Limitations & Ownership
 - Score-only football models cannot price lineup/injury news; closing odds remain sharper (`0.5751` vs. `0.5818`).
 - `EWMA + Student-t` adapts cleanly to sustained volatility regimes (`2022`), not sudden overnight jumps (`2020`).
-- Ownership & verification status for every module is tracked in `PRAS.md`.
+- Documented failure modes and caveats are tracked in [docs/pras/failure-nodes.md](docs/pras/failure-nodes.md).
