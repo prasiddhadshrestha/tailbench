@@ -1,1 +1,1 @@
-"""tailbench: ownership-first probabilistic modeling & calibration engine."""
+"""tailbench: calibration and tail-risk audits under distribution shift."""

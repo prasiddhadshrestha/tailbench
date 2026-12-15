@@ -4,11 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tailbench"
-version = "0.1.0"
-description = "Ownership-first GPU probabilistic modeling & calibration engine across Premier League football and multi-asset financial tail risk."
+version = "0.3.0"
+description = "Calibration and tail-risk audits under distribution shift: Premier League Dixon-Coles vs closing odds, and VaR/CVaR backtests on a 4-ETF portfolio."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "matplotlib>=3.9",
     "numpy>=1.26",
@@ -47,6 +48,7 @@ ignore_missing_imports = true
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["notebooks"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

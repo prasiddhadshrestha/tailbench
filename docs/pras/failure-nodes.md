@@ -18,9 +18,9 @@ Every real failure, bug, and methodological correction observed during the build
 
 ---
 
-## `FN-03`: Over-Adaptation (`14d` Half-Life) & the `10%` Edge Trap (`v0.1.0`)
-- **Observed:** Setting `half_life_days = 14.0` degraded Brier to `0.6040` (worse than `Frozen 2324` `0.5974`). In `prem/market.py`, raising `min_edge` from `5%` to `10%` worsened ROI from `-1.50% -> -3.11%` (`PSC`) and `-0.60% -> -6.82%` (`B365`).
-- **Root Cause:** `14d` decay over-adapts to 2-week score noise; large `>=10%` disagreements against closing odds reflect missing team news (injuries/rotations) rather than market inefficiency.
+## `FN-03`: Over-Adaptation (`14d` Half-Life) & the `10%` Edge Bar (`v0.1.0` model, superseded)
+- **Observed:** Setting `half_life_days = 14.0` degraded Brier to `0.6040` (worse than `Frozen 2324` `0.5974`). In the superseded `v0.1.0` ratings model, raising `min_edge` from `5%` to `10%` moved ROI from `-1.50% -> -3.11%` (`PSC`) and `-0.60% -> -6.82%` (`B365`). On the current `v0.3.0` Dixon-Coles model (`2024-25`, `380` matches), flat-stake ROI moves `+2.43% -> +2.17%` (`PSC`) and `+9.25% -> +0.10%` (`B365`), with every 95% CI spanning zero.
+- **Root Cause:** `14d` decay over-adapts to 2-week score noise; on one season of betting, raising the edge bar did not improve ROI and every interval includes zero.
 - **Decision:** Kept as an explicit negative finding; `180d` half-life retained (`0.5818` daily / `0.5832` weekly Dixon-Coles).
 
 ---

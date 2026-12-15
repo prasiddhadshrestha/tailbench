@@ -16,13 +16,13 @@
 
 ## What Actually Surprised Me (30 Seconds)
 
-**Arena A (Premier League, `1,520` Matches):**
-1. **Being "more selective" lost MORE money:** Raising the minimum edge bar (`5% -> 10%`) worsened ROI against closing odds because bookmakers already priced in late injuries and lineups our goal model could not see.
-2. **Sizing turned a winning strategy into a loser:** Fixed-stake flat bets finished positive (`+2.43%` Pinnacle / `+9.25%` Bet365), yet compounding with quarter-Kelly on the exact same picks lost money (`-10.47%` / `-3.14%`) from volatility drag and over-sizing noisy edges.
+**Arena A (Premier League, `1,520` Matches + `380`-Match `2024-25` Betting Audit):**
+1. **A higher edge bar did not help:** Raising the minimum edge from `5%` to `10%` did not improve flat-stake ROI on `2024-25` (`380` matches: Pinnacle `+2.43% -> +2.17%`; Bet365 `+9.25% -> +0.10%`), and every 95% interval spans zero. One likely reason, not tested here: large disagreements with closing odds often reflect team news a score-only model cannot see.
+2. **Sizing changed the sign:** On the exact same `2024-25` picks, flat `1`-unit bets ended slightly positive (`+2.43%` Pinnacle / `+9.25%` Bet365) while quarter-Kelly compounding ended negative (`-10.5%` / `-3.1%`). None of the four results is distinguishable from zero; the point is that the two estimands can disagree in sign on identical picks.
 
-**Arena B (Financial Markets, `2015-2026`):**
-3. **The "safe" stock-bond shield flipped mid-crisis:** `SPY` vs. `TLT` correlation flipped from `-0.35` (`2015-2019`) to `+0.08` in `2022`, so bonds fell right alongside stocks during rate hikes.
-4. **Adaptive volatility beat Normal VaR in `2022` (`3` vs. `15` breaks), yet `2020` COVID overnight gaps broke all 4 models (`8-11` breaks),** and our 300-seed shock lab proved EWMA speed (`lambda`) is a strict U-shaped trade-off (`0.80` false alarms vs. `0.99` `48.5d` lag).
+**Arena B (Equal-Weight 4-ETF Portfolio `SPY/QQQ/TLT/GLD`, `2015-2026`):**
+3. **The stock-bond hedge stopped working in `2022`:** `SPY` vs. `TLT` daily correlation went from `-0.35` (`2015-2019`) to about zero (`+0.08`) in `2022`.
+4. **Adaptive volatility beat Normal VaR in `2022` (`3` vs. `15` breaks), yet `2020` COVID overnight gaps broke all 4 models (`8-11` breaks),** and a `300`-seed synthetic regime-shift sweep illustrates the known EWMA trade-off: `lambda = 0.80` detects a vol jump in `3.8` days but over-breaks (`33.9` vs. `15` expected), while `lambda = 0.99` takes `48.5` days to react. No `lambda` reached the nominal `15` breaks.
 
 ---
 
@@ -43,10 +43,12 @@ flowchart LR
 - **Cold-start & time-decay progression:** Freezing `2023-24` ratings gave `0.5974` Brier Score (missing Liverpool's title surge and defaulting promoted teams to `1.0`). Adding historical promoted-team priors (`~0.70x` attack, `~1.22x` defense) and a `180`-day half-life dropped Brier to `0.5839`, while `14`-day decay overreacted to noise (`0.6040`).
 - **Joint Dixon-Coles vs. Pinnacle:** Daily Dixon-Coles reached **`0.5818`** (`0.5832` weekly refit) vs. **Pinnacle closing odds (`0.5751` proportional de-vig / `0.5754` additive de-vig)**, with **`0` `tau` clipping events** across all `380` matches.
 - **Paired & calendar-week uncertainty:** Paired difference `DC (weekly) - PSC` is `+0.0081` with 95% match CI `[-0.0047, +0.0201]` and 95% 7-day calendar-block CI `[-0.0042, +0.0205]` (note: non-rejection does not establish equivalence, only insufficient 1-season precision).
-- **Multi-season separation (`2122-2425`, `1,520` matches, `refit_days=14`):** Across 4 seasons, `Dixon-Coles` scored **`0.5744`** vs. `Pinnacle` **`0.5566`** (`diff = +0.0178`, `95%` 7d-block CI **`[+0.0108, +0.0246]`**), statistically separating closing odds from score-only models.
-- **Paper-betting ROI uncertainty (`quarter-Kelly`, `5%` min edge):** Separating the two estimands exposes volatility drag: under **fixed-stake 1-unit bets**, `PSC` returned `+2.43%` (`95%` CI **`[-16.42%, +24.09%]`**) and `B365` returned `+9.25%` (`95%` CI **`[-11.87%, +30.92%]`**); under **compounded Kelly bankroll**, `PSC` returned `-10.47%` (`7d`-block CI **`[-73.97%, +203.77%]`**) and `B365` returned `-3.14%` (`7d`-block CI **`[-67.89%, +177.97%]`**). Zero sits inside all four intervals.
+- **Multi-season calibration gap (`2122-2425`, `1,520` matches, `refit_days=14`):** Across `4` seasons, Pinnacle closing odds were better calibrated than our score-only Dixon-Coles model in every season (`0.5566` vs. `0.5744` Brier; `7`-day block 95% CI for the gap **`[+0.0108, +0.0246]`**), as expected for a sharp closing line. The useful part is the size of the gap: about `0.018` Brier.
+- **Paper-betting ROI uncertainty (`2024-25`, `380` matches, `quarter-Kelly`, `5%` min edge):** Separating the two estimands shows they can disagree in sign on identical picks: under **fixed-stake 1-unit bets**, `PSC` returned `+2.43%` (`95%` CI **`[-16.42%, +24.09%]`**) and `B365` returned `+9.25%` (`95%` CI **`[-11.87%, +30.92%]`**); under **compounded Kelly bankroll**, `PSC` returned `-10.5%` (`7d`-block CI **`[-74.0%, +203.8%]`**) and `B365` returned `-3.1%` (`7d`-block CI **`[-67.9%, +178.0%]`**). Zero sits inside all four intervals.
 
-### 2. Quant Tail Risk, Clustering & Controlled Regime-Shift Lab (`SPY`, `QQQ`, `TLT`, `GLD` + Synthetic)
+### 2. Quant Tail Risk, Clustering & Controlled Regime-Shift Lab (Equal-Weight 4-ETF Portfolio: `SPY`, `QQQ`, `TLT`, `GLD` + Synthetic)
+
+*Portfolio definition:* All VaR and CVaR figures below are for an **equal-weight, daily-rebalanced portfolio of `SPY`, `QQQ`, `TLT`, and `GLD` (`25%` each)** (`rets.mean(axis=1)`).
 
 ![Quant 2022 Kupiec 99% VaR Backtest](docs/assets/quant_kupiec_2022.png)
 
@@ -59,16 +61,16 @@ flowchart LR
   - `lambda=0.80` (over-adaptation): detects in `3.8d` and recovers in `8.4d`, but overreacts (`33.92 / 15.0` breaks, `+1.20%` spike overshoot).
   - `lambda=0.94`–`0.97` (balanced): `22.04`–`20.37` breaks, `n11=0.29`–`0.44`, `9.6d`–`17.4d` detection.
   - `lambda=0.99` (under-adaptation): `48.5d` detection lag, `184.3d` recovery, and `n11=0.93` consecutive-break clustering.
-- **21-Day Historical Block Bootstrap vs. Parametric Monte Carlo (`50,000` paths):** Gluing real 5-day trading weeks together yields `99% CVaR = -5.90%` on `2015-2019` (vs. `-5.12%` Normal and `-5.53%` Student-t) and **`-9.32%`** across full `2015-2026`.
+- **Historical block bootstrap (`5`-day blocks, `21`-day horizon) vs. Parametric Monte Carlo (`50,000` paths):** Gluing real `5`-day trading weeks together yields `99% CVaR = -5.90%` on `2015-2019` (vs. `-5.12%` Normal and `-5.53%` Student-t) and **`-9.32%`** across full `2015-2026`.
 
-### 3. Rolling Deterioration, Regime Flip & Overfitting Collapse
+### 3. Rolling Deterioration, Regime Shift & Overfitting Collapse
 
 ![Rolling Deterioration Across Prem and Quant](docs/assets/rolling_deterioration.png)
 
 ![Regime Shift and 10k Overfit Collapse](docs/assets/quant_regime_and_overfit.png)
 
-- **Bond hedge breakdown:** `SPY` vs. `TLT` daily correlation flipped from **`-0.3510`** (`2015-2019`) to **`+0.0848`** (`2022`, `+0.4358` shift).
-- **10,000-rule winner's curse:** Searching `10,000` random binary masks on `2015-2021` `SPY` produced a best in-sample Sharpe of **`+1.4542`**, collapsing to **`-0.5544`** out-of-sample (`2022-2026`).
+- **Bond hedge breakdown:** `SPY` vs. `TLT` daily correlation went from **`-0.3510`** (`2015-2019`) to about zero (**`+0.0848`**, `+0.4358` shift) in `2022`.
+- **10,000-rule winner's curse** *(from the Colab harvest notebook; summary in `data/harvested/`)*: Searching `10,000` random binary masks on `2015-2021` `SPY` produced a best in-sample Sharpe of **`+1.4542`**, collapsing to **`-0.5544`** out-of-sample (`2022-2026`).
 
 ---
 
@@ -76,8 +78,9 @@ flowchart LR
 
 ```bash
 uv sync --extra dev
-uv run tailbench --plots
-uv run pytest -v
+uv run python scripts/reproduce_readme.py  # prints every core number in this README (~1 min)
+uv run tailbench --plots                   # generates the 4 CLI plots
+uv run pytest -v                           # 25 passed (full suite)
 ```
 
 ### Repository Structure
@@ -97,7 +100,7 @@ src/tailbench/
 
 ---
 
-## Limitations & Ownership
+## Limitations
 - Score-only football models cannot price lineup/injury news; closing odds remain sharper (`0.5751` vs. `0.5818`).
 - `EWMA + Student-t` adapts cleanly to sustained volatility regimes (`2022`), not sudden overnight jumps (`2020`).
 - Documented failure modes and caveats are tracked in [docs/pras/failure-nodes.md](docs/pras/failure-nodes.md).
