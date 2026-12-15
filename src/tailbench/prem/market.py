@@ -62,6 +62,7 @@ def run_paper_betting(
 
     for match_date, day_matches in target.groupby("Date_dt", sort=True):
         if last_fit is None or (match_date - last_fit).days >= 7:
+            # WHY: Strictly < match_date guarantees zero lookahead leakage from today's scores.
             hist = work[work["Date_dt"] < match_date]
             team_params, mu, home_adv, rho = fit_dixon_coles(hist, match_date, 180.0)
             last_fit = match_date
@@ -85,6 +86,7 @@ def run_paper_betting(
                 continue
 
             full_kelly = edge / (best_odds - 1.0)
+            # WHY: Quarter-Kelly (0.25) + 5% cap limits volatility drag when model edges are noisy.
             stake_frac = min(0.05, kelly_fraction * full_kelly)
             stake = bankroll * stake_frac
             total_staked += stake

@@ -33,5 +33,6 @@ def capm_beta(asset_rets: np.ndarray | pd.Series, market_rets: np.ndarray | pd.S
     var_x = float(np.var(x, ddof=1))
     if var_x <= 0:
         raise ValueError("market variance must be positive")
+    # WHY: np.cov(x, y) returns [[Var(x), Cov(x,y)], [Cov(y,x), Var(y)]]; [0, 1] is Cov(x, y).
     cov_xy = float(np.cov(x, y, ddof=1)[0, 1])
     return round(cov_xy / var_x, 4)

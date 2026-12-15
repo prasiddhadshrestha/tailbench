@@ -56,6 +56,7 @@ def block_bootstrap_ci(
     vals = np.asarray(values, dtype=float)
     blk = np.asarray(blocks)
     unique_blocks = np.unique(blk)
+    # WHY: Resample whole correlated blocks (7d/matchweeks) so error bars stay honest, not narrow.
     groups = [vals[blk == b] for b in unique_blocks]
     rng = np.random.default_rng(seed)
     boot_means = np.empty(n_boot, dtype=float)
@@ -82,6 +83,7 @@ def calibration_bins(
 
     for i in range(n_bins):
         lo, hi = edges[i], edges[i + 1]
+        # WHY: Strict < hi avoids double-counting edges; final bin uses <= hi to include p == 1.0.
         mask = (p >= lo) & (p <= hi if i == n_bins - 1 else p < hi)
         if not np.any(mask):
             continue

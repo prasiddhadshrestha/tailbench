@@ -14,6 +14,18 @@
 
 ---
 
+## What Actually Surprised Me (30 Seconds)
+
+**Arena A (Premier League, `1,520` Matches):**
+1. **Being "more selective" lost MORE money:** Raising the minimum edge bar (`5% -> 10%`) worsened ROI against closing odds because bookmakers already priced in late injuries and lineups our goal model could not see.
+2. **Sizing turned a winning strategy into a loser:** Fixed-stake flat bets finished positive (`+2.43%` Pinnacle / `+9.25%` Bet365), yet compounding with quarter-Kelly on the exact same picks lost money (`-10.47%` / `-3.14%`) from volatility drag and over-sizing noisy edges.
+
+**Arena B (Financial Markets, `2015-2026`):**
+3. **The "safe" stock-bond shield flipped mid-crisis:** `SPY` vs. `TLT` correlation flipped from `-0.35` (`2015-2019`) to `+0.08` in `2022`, so bonds fell right alongside stocks during rate hikes.
+4. **Adaptive volatility beat Normal VaR in `2022` (`3` vs. `15` breaks), yet `2020` COVID overnight gaps broke all 4 models (`8-11` breaks),** and our 300-seed shock lab proved EWMA speed (`lambda`) is a strict U-shaped trade-off (`0.80` false alarms vs. `0.99` `48.5d` lag).
+
+---
+
 ## Key Empirical Findings
 
 ```mermaid

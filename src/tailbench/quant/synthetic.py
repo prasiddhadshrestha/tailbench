@@ -60,6 +60,7 @@ def evaluate_ewma_lambda(
 
             for i in range(len(rets)):
                 if i > 0:
+                    # WHY: Uses yesterday's shock (i - 1) for zero lookahead; lam trades lag vs noise.
                     ewma_var = lam * ewma_var + (1.0 - lam) * (rets[i - 1] ** 2)
                 sig = math.sqrt(max(ewma_var, 1e-12))
                 sigmas[i] = sig
