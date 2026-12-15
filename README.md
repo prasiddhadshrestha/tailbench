@@ -17,7 +17,7 @@
 ## What Actually Surprised Me (30 Seconds)
 
 **Arena A (Premier League, `1,520` Matches + `380`-Match `2024-25` Betting Audit):**
-1. **A higher edge bar did not help:** We expected filtering to larger apparent edges (`5% -> 10%`) to improve returns. Instead, flat-stake ROI on `2024-25` (`380` matches) did not improve (Pinnacle `+2.43% -> +3.04%`; Bet365 `+9.25% -> +0.10%`), and every 95% interval spans zero (consistent with Hubáček et al., 2019 on the difficulty of beating closing bookmaker lines). One likely reason, not tested here: large disagreements with closing odds often reflect team news a score-only model cannot see.
+1. **A higher edge bar did not help:** We expected filtering to larger apparent edges (`5% -> 10%`) to improve returns. Instead, flat-stake ROI on `2024-25` (`380` matches) did not improve (Pinnacle `+2.43% -> +2.17%`; Bet365 `+9.25% -> +0.10%`), and every 95% interval spans zero (consistent with Hubáček et al., 2019 on the difficulty of beating closing bookmaker lines). One likely reason, not tested here: large disagreements with closing odds often reflect team news a score-only model cannot see.
 2. **Sizing changed the sign:** We expected flat bets and quarter-Kelly sizing on identical picks to point in the same direction. Instead, on the exact same `2024-25` picks, flat `1`-unit bets ended slightly positive (`+2.43%` Pinnacle / `+9.25%` Bet365) while quarter-Kelly compounding ended negative (`-10.5%` / `-3.1%`). None of the four results is distinguishable from zero; the point is that the two estimands can disagree in sign on identical picks.
 
 **Arena B (Equal-Weight 4-ETF Portfolio `SPY/QQQ/TLT/GLD`, `2015-2026`):**
