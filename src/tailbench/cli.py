@@ -73,7 +73,7 @@ def generate_plots(
         label="Expected Breaks (1% of 251d = 2.5)",
     )
     ax.set_ylabel("99% VaR Breaks (2022 Rate Shock)")
-    ax.set_title("Kupiec 99% VaR Backtest: Only EWMA + Student-t Passes (p=0.763)")
+    ax.set_title("2022 Equal-Weight 4-ETF 99% VaR: EWMA + Student-t Not Rejected (p=0.763)")
     ax.legend(facecolor="#161b22", edgecolor="#30363d")
     for b, v in zip(bars, k_breaks):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.3, str(v), ha="center", fontsize=9)

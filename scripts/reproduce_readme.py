@@ -38,7 +38,7 @@ def main() -> None:
         ("2020-2026 Full", "2020-01-01", "2026-12-31"),
     ):
         print(f"-- {label} --")
-        for row in backtest_var_models(rets, start=start, end=end):
+        for row in backtest_var_models(rets, start_date=start, end_date=end, alpha=0.01):
             print(row)
 
     print("\n=== 4. Historical Block Bootstrap (5-day blocks, 21-day horizon, 50k paths) ===")
