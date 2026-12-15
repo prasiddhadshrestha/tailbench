@@ -17,12 +17,12 @@
 ## What Actually Surprised Me (30 Seconds)
 
 **Arena A (Premier League, `1,520` Matches + `380`-Match `2024-25` Betting Audit):**
-1. **A higher edge bar did not help:** Raising the minimum edge from `5%` to `10%` did not improve flat-stake ROI on `2024-25` (`380` matches: Pinnacle `+2.43% -> +2.17%`; Bet365 `+9.25% -> +0.10%`), and every 95% interval spans zero. One likely reason, not tested here: large disagreements with closing odds often reflect team news a score-only model cannot see.
-2. **Sizing changed the sign:** On the exact same `2024-25` picks, flat `1`-unit bets ended slightly positive (`+2.43%` Pinnacle / `+9.25%` Bet365) while quarter-Kelly compounding ended negative (`-10.5%` / `-3.1%`). None of the four results is distinguishable from zero; the point is that the two estimands can disagree in sign on identical picks.
+1. **A higher edge bar did not help:** We expected filtering to larger apparent edges (`5% -> 10%`) to improve returns. Instead, flat-stake ROI on `2024-25` (`380` matches) did not improve (Pinnacle `+2.43% -> +3.04%`; Bet365 `+9.25% -> +0.10%`), and every 95% interval spans zero (consistent with Hubáček et al., 2019 on the difficulty of beating closing bookmaker lines). One likely reason, not tested here: large disagreements with closing odds often reflect team news a score-only model cannot see.
+2. **Sizing changed the sign:** We expected flat bets and quarter-Kelly sizing on identical picks to point in the same direction. Instead, on the exact same `2024-25` picks, flat `1`-unit bets ended slightly positive (`+2.43%` Pinnacle / `+9.25%` Bet365) while quarter-Kelly compounding ended negative (`-10.5%` / `-3.1%`). None of the four results is distinguishable from zero; the point is that the two estimands can disagree in sign on identical picks.
 
 **Arena B (Equal-Weight 4-ETF Portfolio `SPY/QQQ/TLT/GLD`, `2015-2026`):**
-3. **The stock-bond hedge stopped working in `2022`:** `SPY` vs. `TLT` daily correlation went from `-0.35` (`2015-2019`) to about zero (`+0.08`) in `2022`.
-4. **Adaptive volatility beat Normal VaR in `2022` (`3` vs. `15` breaks), yet `2020` COVID overnight gaps broke all 4 models (`8-11` breaks),** and a `300`-seed synthetic regime-shift sweep illustrates the known EWMA trade-off: `lambda = 0.80` detects a vol jump in `3.8` days but over-breaks (`33.9` vs. `15` expected), while `lambda = 0.99` takes `48.5` days to react. No `lambda` reached the nominal `15` breaks.
+3. **The stock-bond hedge stopped working in `2022`:** We expected Treasuries (`TLT`) to keep hedging equities (`SPY`) during a drawdown as in `2015-2019` (`-0.35` correlation). Instead, `2022` rate hikes pushed daily correlation to about zero (`+0.08`), matching the macro-regime mechanism documented by Campbell, Pflueger & Viceira (2020).
+4. **Adaptive volatility beat Normal VaR in `2022` (`3` vs. `15` breaks), yet `2020` COVID overnight gaps broke all 4 models (`8-11` breaks):** We expected adaptive `EWMA + Student-t` to handle both stress windows cleanly; instead, it handled a sustained rate-hike regime (`2022`) while failing an abrupt overnight jump (`2020`), and a `300`-seed synthetic regime-shift sweep illustrates the known EWMA trade-off (`lambda = 0.80` detects a vol jump in `3.8` days but over-breaks at `33.9` vs. `15` expected; `lambda = 0.99` takes `48.5` days to react; no `lambda` reached the nominal `15` breaks).
 
 ---
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ![Quant 2022 Kupiec 99% VaR Backtest](docs/assets/quant_kupiec_2022.png)
 
-- **2022 Rate Shock (`99% VaR`, `251` days, expected `2.51` breaks):** `Normal` (`15` breaks, `max_ex=1.81%`), `Student-t(df=4)` (`9` breaks, `max_ex=1.57%`), and `EWMA Normal` (`7` breaks, `max_ex=1.04%`) were all rejected by Kupiec. **`EWMA (0.94) + Student-t (df=4)` was not rejected by Kupiec, exact binomial (`p_binom=0.7431`), or Christoffersen** (`3 / 251` breaks, `0` consecutive-break transitions `n11`, `p_cc = 0.9214`, `max_ex = 0.69%`).
+- **2022 Rate Shock (`99% VaR`, `251` days, expected `2.51` breaks):** `Normal` (`15` breaks, `max_ex=1.81%`), `Student-t(df=4)` (`9` breaks, `max_ex=1.57%`), and `EWMA Normal` (`7` breaks, `max_ex=1.04%`) were all rejected by Kupiec. **`EWMA (0.94) + Student-t (df=4)` was not rejected by Kupiec, exact binomial (`p_binom=0.7431`), or Christoffersen** (`3 / 251` breaks, `0` consecutive-break transitions `n11`, `p_cc = 0.9214`, `max_ex = 0.69%`). With `251` days the Kupiec test has low power: Lopez (1998) found it often fails to reject a wrong model at this sample size. Passing is consistent with a good model, not proof of one.
 - **2020 COVID (`253` days, expected `2.53` breaks):** All four backward-looking models were rejected (`8` to `11` breaks due to under-adaptation lag on an abrupt shock), *but* `EWMA + Student-t` cut worst-miss severity by more than half (`max_ex = 1.91%` vs. `4.27%` for `Normal`, `avg_ex = 0.67%` vs. `1.47%`). Across the full `2020-2026` stretch, `EWMA + Student-t` exhibited `n11 = 3` consecutive-break transitions (`p_ind = 0.0253`).
 - **Controlled Synthetic Regime-Shift Sweep (`1% -> 3% -> 1%` + isolated `-4.5%` spikes, `300` seeds):**
 
@@ -80,7 +80,7 @@ flowchart LR
 uv sync --extra dev
 uv run python scripts/reproduce_readme.py  # prints every core number in this README (~1 min)
 uv run tailbench --plots                   # generates the 4 CLI plots
-uv run pytest -v                           # 25 passed (full suite)
+uv run pytest -v                           # 26 passed (full suite)
 ```
 
 ### Repository Structure
@@ -99,6 +99,9 @@ src/tailbench/
 ```
 
 ---
+
+## Related Work
+This project builds on Dixon & Coles (1997) for the low-score-adjusted football goal model, Hubáček, Šourek & Železný (2019) on betting against bookmaker markets, Kupiec (1995), Christoffersen (1998), and Lopez (1998) for VaR backtesting and finite-sample test power, and Campbell, Pflueger & Viceira (2020) on macroeconomic regimes that shift stock-bond correlations.
 
 ## Limitations
 - Score-only football models cannot price lineup/injury news; closing odds remain sharper (`0.5751` vs. `0.5818`).
