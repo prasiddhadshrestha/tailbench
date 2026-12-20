@@ -124,7 +124,7 @@ Added `christoffersen_ind_test` (1998 Markov transition likelihood-ratio test on
 - **Verified Checks (`dad0531` / `3a8d857`):**
   - `uv run ruff check src tests`: `0` errors
   - `uv run pytest -v` (full repository suite): **`20/20` passed** (`596.78s`)
-  - Failure analysis: `5` logged Failure Nodes (`FN-01`..`FN-05`) in `docs/pras/failure-nodes.md`
+  - Failure analysis: `5` logged Failure Nodes (`FN-01`..`FN-05`) in `docs/FAILURE_LOG.md`
 - **Still Open for Future `v0.3.0`:**
   1. Historical block bootstrap vs. parametric `500k` Monte Carlo in `quant/`.
   2. Multi-season (`1516-2425`) walk-forward Brier & ROI aggregation in `prem/` (to shrink the `[-16%, +24%]` 1-season ROI CI).
